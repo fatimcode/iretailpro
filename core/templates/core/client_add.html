@@ -1,0 +1,275 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="wrapper row-offcanvas row-offcanvas-left">
+    <!-- Left side column. contains the logo and sidebar -->
+    {% include 'core/pages/sidebar.html' %}
+
+    <!-- Right side column. Contains the navbar and content of the page -->
+    <aside class="right-side">
+        <section class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1>Ajouter un Client</h1>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-right">
+                            <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Accueil</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'core:clients_list' %}">Clients</a></li>
+                            <li class="breadcrumb-item active">Ajouter</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Informations du Client</h3>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" id="clientForm">
+                                    {% csrf_token %}
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="nom">Nom *</label>
+                                                <input type="text" class="form-control" id="nom" name="nom" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="prenom">Prénom *</label>
+                                                <input type="text" class="form-control" id="prenom" name="prenom" required>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="email">Email *</label>
+                                                <input type="email" class="form-control" id="email" name="email" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="telephone">Téléphone</label>
+                                                <input type="tel" class="form-control" id="telephone" name="telephone">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="date_naissance">Date de naissance</label>
+                                                <input type="date" class="form-control" id="date_naissance" name="date_naissance">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="genre">Genre</label>
+                                                <select class="form-control" id="genre" name="genre">
+                                                    <option value="">Sélectionner</option>
+                                                    <option value="M">Masculin</option>
+                                                    <option value="F">Féminin</option>
+                                                    <option value="A">Autre</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="adresse">Adresse</label>
+                                        <textarea class="form-control" id="adresse" name="adresse" rows="3" placeholder="Adresse complète..."></textarea>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="ville">Ville</label>
+                                                <input type="text" class="form-control" id="ville" name="ville">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="code_postal">Code postal</label>
+                                                <input type="text" class="form-control" id="code_postal" name="code_postal">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="pays">Pays</label>
+                                                <input type="text" class="form-control" id="pays" name="pays" value="France">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="type_client">Type de client</label>
+                                                <select class="form-control" id="type_client" name="type_client">
+                                                    <option value="particulier">Particulier</option>
+                                                    <option value="professionnel">Professionnel</option>
+                                                    <option value="entreprise">Entreprise</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="statut">Statut</label>
+                                                <select class="form-control" id="statut" name="statut">
+                                                    <option value="actif" selected>Actif</option>
+                                                    <option value="inactif">Inactif</option>
+                                                    <option value="prospect">Prospect</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="notes">Notes</label>
+                                        <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Notes additionnelles sur le client..."></textarea>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Créer le Client
+                                        </button>
+                                        <a href="{% url 'core:clients_list' %}" class="btn btn-secondary">
+                                            <i class="fas fa-times"></i> Annuler
+                                        </a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Informations</h3>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Champs obligatoires:</strong></p>
+                                <ul>
+                                    <li>Nom</li>
+                                    <li>Prénom</li>
+                                    <li>Email</li>
+                                </ul>
+                                
+                                <hr>
+                                
+                                <p><strong>Types de clients:</strong></p>
+                                <ul>
+                                    <li><strong>Particulier:</strong> Client individuel</li>
+                                    <li><strong>Professionnel:</strong> Artisan, commerçant</li>
+                                    <li><strong>Entreprise:</strong> Société, organisation</li>
+                                </ul>
+                                
+                                <hr>
+                                
+                                <p><strong>Statuts:</strong></p>
+                                <ul>
+                                    <li><strong>Actif:</strong> Client actif</li>
+                                    <li><strong>Inactif:</b> Client inactif</li>
+                                    <li><strong>Prospect:</strong> Client potentiel</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Aide</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>Remplissez les informations du client. Les champs marqués d'un * sont obligatoires.</p>
+                                <p>L'email sera utilisé pour les communications et la connexion au compte client.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Validation du formulaire
+    $('#clientForm').on('submit', function(e) {
+        var nom = $('#nom').val().trim();
+        var prenom = $('#prenom').val().trim();
+        var email = $('#email').val().trim();
+        
+        if (nom === '') {
+            alert('Le nom est obligatoire');
+            $('#nom').focus();
+            e.preventDefault();
+            return false;
+        }
+        
+        if (prenom === '') {
+            alert('Le prénom est obligatoire');
+            $('#prenom').focus();
+            e.preventDefault();
+            return false;
+        }
+        
+        if (email === '') {
+            alert('L\'email est obligatoire');
+            $('#email').focus();
+            e.preventDefault();
+            return false;
+        }
+        
+        // Validation email basique
+        var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            alert('Veuillez entrer un email valide');
+            $('#email').focus();
+            e.preventDefault();
+            return false;
+        }
+    });
+    
+    // Auto-complétion du pays
+    $('#pays').on('focus', function() {
+        if ($(this).val() === '') {
+            $(this).val('France');
+        }
+    });
+    
+    // Formatage du téléphone
+    $('#telephone').on('input', function() {
+        var value = $(this).val().replace(/\D/g, '');
+        if (value.length > 0) {
+            if (value.length <= 2) {
+                value = value;
+            } else if (value.length <= 4) {
+                value = value.substring(0, 2) + ' ' + value.substring(2);
+            } else if (value.length <= 6) {
+                value = value.substring(0, 2) + ' ' + value.substring(2, 4) + ' ' + value.substring(4);
+            } else if (value.length <= 8) {
+                value = value.substring(0, 2) + ' ' + value.substring(2, 4) + ' ' + value.substring(4, 6) + ' ' + value.substring(6);
+            } else {
+                value = value.substring(0, 2) + ' ' + value.substring(2, 4) + ' ' + value.substring(4, 6) + ' ' + value.substring(6, 8) + ' ' + value.substring(8, 10);
+            }
+        }
+        $(this).val(value);
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,241 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <!-- Title -->
+    <title>{% block title %}iRetailPro - {% block page_title %}Accueil{% endblock %}{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" href="{% static 'static-e/img/core-img/favicon.ico' %}">
+
+    <!-- Core Style CSS -->
+    <link rel="stylesheet" href="{% static 'static-e/css/core-style.css' %}">
+    <link rel="stylesheet" href="{% static 'static-e/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'static-e/css/font-awesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'static-e/css/themify-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'static-e/css/animate.css' %}">
+    <link rel="stylesheet" href="{% static 'static-e/css/owl.carousel.css' %}">
+    <link rel="stylesheet" href="{% static 'static-e/css/magnific-popup.css' %}">
+    <link rel="stylesheet" href="{% static 'static-e/css/nouislider.css' %}">
+    <link rel="stylesheet" href="{% static 'static-e/css/jquery-ui.min.css' %}">
+    
+    <!-- Responsive CSS -->
+    <link href="{% static 'static-e/css/responsive.css' %}" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+    <!-- Categories Side Menu -->
+    <div class="catagories-side-menu">
+        <!-- Close Icon -->
+        <div id="sideMenuClose">
+            <i class="ti-close"></i>
+        </div>
+        <!--  Side Nav  -->
+        <div class="nav-side-menu">
+            <div class="menu-list">
+                <h6>Catégories</h6>
+                <ul id="menu-content" class="menu-content collapse out">
+                    {% block categories_menu %}
+                    <!-- Single Item -->
+                    <li data-toggle="collapse" data-target="#women" class="collapsed active">
+                        <a href="#">Femme <span class="arrow"></span></a>
+                        <ul class="sub-menu collapse" id="women">
+                            <li><a href="#">Robes</a></li>
+                            <li><a href="#">Tops</a></li>
+                            <li><a href="#">Pantalons</a></li>
+                            <li><a href="#">Accessoires</a></li>
+                        </ul>
+                    </li>
+                    <!-- Single Item -->
+                    <li data-toggle="collapse" data-target="#man" class="collapsed">
+                        <a href="#">Homme <span class="arrow"></span></a>
+                        <ul class="sub-menu collapse" id="man">
+                            <li><a href="#">Chemises</a></li>
+                            <li><a href="#">Pantalons</a></li>
+                            <li><a href="#">Vestes</a></li>
+                            <li><a href="#">Accessoires</a></li>
+                        </ul>
+                    </li>
+                    {% endblock %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Area Start -->
+    <header class="header_area">
+        <div class="classy-nav-container breakpoint-off d-flex align-items-center justify-content-between">
+            <!-- Classy Menu -->
+            <nav class="classy-navbar" id="essenceNav">
+                <!-- Logo -->
+                <a class="nav-brand" href="{% url 'core:karl_index' %}">
+                    <img src="{% static 'static-e/img/core-img/logo.png' %}" alt="iRetailPro">
+                </a>
+                <!-- Navbar Toggler -->
+                <div class="classy-navbar-toggler">
+                    <span class="navbarToggler"><span></span><span></span><span></span></span>
+                </div>
+                <!-- Menu -->
+                <div class="classy-menu">
+                    <!-- close btn -->
+                    <div class="classycloseIcon">
+                        <div class="cross-wrap"><span class="top"></span><span class="bottom"></span></div>
+                    </div>
+                    <!-- Nav Start -->
+                    <div class="classynav">
+                        <ul>
+                            <li><a href="{% url 'core:karl_index' %}">Accueil</a></li>
+                            <li><a href="{% url 'core:karl_shop' %}">Boutique</a></li>
+                            <li><a href="#">À propos</a></li>
+                            <li><a href="#">Contact</a></li>
+                        </ul>
+                    </div>
+                    <!-- Nav End -->
+                </div>
+            </nav>
+
+            <!-- Header Meta Data -->
+            <div class="header-meta d-flex clearfix justify-content-end">
+                <!-- Search Area -->
+                <div class="search-meta">
+                    <div class="search-meta-content">
+                        <div class="search-form">
+                            <form action="#" method="get">
+                                <input type="search" name="search" id="search" placeholder="Rechercher un produit">
+                                <button type="submit"><i class="fa fa-search" aria-hidden="true"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Favourite Area -->
+                <div class="favourite-area">
+                    <a href="#"><img src="{% static 'static-e/img/core-img/heart.svg' %}" alt=""></a>
+                </div>
+                <!-- User Login Info -->
+                <div class="user-login-info">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'core:dashboard' %}"><img src="{% static 'static-e/img/core-img/user.svg' %}" alt=""></a>
+                    {% else %}
+                        <a href="{% url 'core:login' %}"><img src="{% static 'static-e/img/core-img/user.svg' %}" alt=""></a>
+                    {% endif %}
+                </div>
+                <!-- Cart Area -->
+                <div class="cart-area">
+                    <a href="#" id="essenceCartBtn"><img src="{% static 'static-e/img/core-img/bag.svg' %}" alt=""> <span>3</span></a>
+                </div>
+            </div>
+
+        </div>
+    </header>
+    <!-- Header Area End -->
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer Area Start -->
+    <footer class="footer_area clearfix">
+        <div class="container">
+            <div class="row">
+                <!-- Single Widget Area -->
+                <div class="col-12 col-md-6">
+                    <div class="single_widget_area d-flex mb-30">
+                        <!-- Logo -->
+                        <div class="footer-logo mr-50">
+                            <a href="{% url 'core:accueil' %}"><img src="{% static 'static-e/img/core-img/logo2.png' %}" alt=""></a>
+                        </div>
+                        <!-- Footer Menu -->
+                        <div class="footer_menu">
+                            <ul>
+                                <li><a href="{% url 'core:accueil' %}">Boutique</a></li>
+                                <li><a href="#">Blog</a></li>
+                                <li><a href="#">Contact</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- Single Widget Area -->
+                <div class="col-12 col-md-6">
+                    <div class="single_widget_area mb-30">
+                        <ul class="footer_widget_menu">
+                            <li><a href="#">Commande</a></li>
+                            <li><a href="#">Paiement</a></li>
+                            <li><a href="#">Livraison</a></li>
+                            <li><a href="#">Retours</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row align-items-end">
+                <!-- Single Widget Area -->
+                <div class="col-12 col-md-6">
+                    <div class="single_widget_area">
+                        <div class="footer_heading mb-30">
+                            <h6>S'abonner</h6>
+                        </div>
+                        <div class="subscribtion_form">
+                            <form action="#" method="post">
+                                {% csrf_token %}
+                                <input type="email" name="subscribe-email" id="subscribeMail" placeholder="Votre email">
+                                <button type="submit" class="btn essence-btn">S'abonner</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Single Widget Area -->
+                <div class="col-12 col-md-6">
+                    <div class="single_widget_area">
+                        <div class="footer_social_area">
+                            <a href="#" data-toggle="tooltip" data-placement="top" title="Facebook"><i class="fa fa-facebook" aria-hidden="true"></i></a>
+                            <a href="#" data-toggle="tooltip" data-placement="top" title="Instagram"><i class="fa fa-instagram" aria-hidden="true"></i></a>
+                            <a href="#" data-toggle="tooltip" data-placement="top" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>
+                            <a href="#" data-toggle="tooltip" data-placement="top" title="Pinterest"><i class="fa fa-pinterest" aria-hidden="true"></i></a>
+                            <a href="#" data-toggle="tooltip" data-placement="top" title="Youtube"><i class="fa fa-youtube-play" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <div class="footer_bottom_area">
+                        <p>&copy; {% now "Y" %} iRetailPro. Tous droits réservés.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Area End -->
+
+    <!-- jQuery (Necessary for All JavaScript Plugins) -->
+    <script src="{% static 'static-e/js/jquery/jquery-2.2.4.min.js' %}"></script>
+    <!-- Popper js -->
+    <script src="{% static 'static-e/js/popper.min.js' %}"></script>
+    <!-- Bootstrap js -->
+    <script src="{% static 'static-e/js/bootstrap.min.js' %}"></script>
+    <!-- Plugins js -->
+    <script src="{% static 'static-e/js/plugins.js' %}"></script>
+    <!-- Classy Nav js -->
+    <script src="{% static 'static-e/js/classy-nav.min.js' %}"></script>
+    <!-- Active js -->
+    <script src="{% static 'static-e/js/active.js' %}"></script>
+    
+    <!-- Custom JS -->
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

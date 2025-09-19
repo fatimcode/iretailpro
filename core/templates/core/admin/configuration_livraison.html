@@ -1,0 +1,71 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>Configuration de la Livraison <small>Gérez les options et coûts de livraison</small></h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li><a href="#">Configuration</a></li>
+            <li class="active">Livraison</li>
+        </ol>
+    </section>
+    
+    <section class="content">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-7">
+                    <!-- Livraison Standard -->
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <h3 class="box-title"><i class="fa fa-truck"></i> Livraison Standard</h3>
+                            <div class="box-tools pull-right"><label>{{ form.livraison_standard_active }} Activer</label></div>
+                        </div>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label for="{{ form.cout_livraison_standard.id_for_label }}">Coût de la livraison standard</label>
+                                {{ form.cout_livraison_standard }}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Livraison Gratuite -->
+                    <div class="box box-success">
+                        <div class="box-header with-border">
+                            <h3 class="box-title"><i class="fa fa-gift"></i> Livraison Gratuite</h3>
+                            <div class="box-tools pull-right"><label>{{ form.livraison_gratuite_active }} Activer</label></div>
+                        </div>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label for="{{ form.seuil_livraison_gratuite.id_for_label }}">Seuil pour livraison gratuite</label>
+                                {{ form.seuil_livraison_gratuite }}
+                                <p class="help-block">Montant minimum de commande pour en bénéficier.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Livraison Express -->
+                    <div class="box box-danger">
+                        <div class="box-header with-border">
+                            <h3 class="box-title"><i class="fa fa-fighter-jet"></i> Livraison Express</h3>
+                            <div class="box-tools pull-right"><label>{{ form.livraison_express_active }} Activer</label></div>
+                        </div>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label for="{{ form.cout_livraison_express.id_for_label }}">Coût de la livraison express</label>
+                                {{ form.cout_livraison_express }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="box box-solid">
+                        <div class="box-body">
+                            <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa fa-save"></i> Enregistrer les modifications</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
+</aside>
+{% endblock %} 

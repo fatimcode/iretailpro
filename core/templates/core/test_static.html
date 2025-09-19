@@ -1,0 +1,67 @@
+{% extends "core/base.html"%}
+
+{% load static %}
+
+{% block content%}
+
+            <!-- Right side column. Contains the navbar and content of the page -->
+            <aside class="right-side">
+                <!-- Content Header (Page header) -->
+                <section class="content-header">
+                    <h1>
+                        Test des fichiers statiques
+                        <small>Vérification</small>
+                    </h1>
+                </section>
+
+                <!-- Main content -->
+                <section class="content">
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="box box-primary">
+                                <div class="box-header with-border">
+                                    <h3 class="box-title">Test des fichiers statiques</h3>
+                                </div>
+                                <div class="box-body">
+                                    <h4>Images de test :</h4>
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <img src="{% static 'img/avatar.png' %}" alt="Avatar 1" class="img-responsive" style="max-width: 100px;">
+                                            <p>Avatar 1</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <img src="{% static 'img/avatar2.png' %}" alt="Avatar 2" class="img-responsive" style="max-width: 100px;">
+                                            <p>Avatar 2</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <img src="{% static 'img/avatar3.png' %}" alt="Avatar 3" class="img-responsive" style="max-width: 100px;">
+                                            <p>Avatar 3</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <img src="{% static 'img/user.jpg' %}" alt="User" class="img-responsive" style="max-width: 100px;">
+                                            <p>User</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <h4>Test CSS :</h4>
+                                    <p>Si vous voyez ce texte stylisé, le CSS fonctionne.</p>
+                                    
+                                    <h4>Test JavaScript :</h4>
+                                    <button class="btn btn-primary" onclick="testJS()">Test JavaScript</button>
+                                    <div id="js-result"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section><!-- /.content -->
+            </aside><!-- /.right-side -->
+
+<script>
+function testJS() {
+    document.getElementById('js-result').innerHTML = '<div class="alert alert-success">JavaScript fonctionne !</div>';
+}
+</script>
+
+{% endblock %} 

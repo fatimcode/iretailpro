@@ -1,0 +1,62 @@
+{% extends "core/base.html" %}
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>Scanner un QR Code</h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li><a href="#">QR Codes</a></li>
+            <li class="active">Scanner</li>
+        </ol>
+    </section>
+    <section class="content">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary" style="min-height: 420px;">
+                    <div class="box-header with-border">
+                        <h3 class="box-title"><i class="fa fa-qrcode"></i> Scanner via la webcam</h3>
+                    </div>
+                    <div class="box-body text-center">
+                        <div id="qr-reader" style="width:100%; max-width: 400px; margin: 0 auto;"></div>
+                        <div id="qr-result" class="alert alert-success" style="margin-top:30px; display:none; font-size: 1.2em;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="callout callout-info" style="font-size: 1.1em;">
+                    <h4><i class="fa fa-info-circle"></i> Instructions</h4>
+                    <ul style="margin-bottom: 0;">
+                        <li>Autorisez l'accès à la <strong>caméra</strong> si demandé.</li>
+                        <li>Placez le QR code bien en face de la webcam.</li>
+                        <li>Le contenu décodé s'affichera automatiquement ci-contre.</li>
+                        <li>Compatible avec les QR codes Mobile Money, produits, etc.</li>
+                    </ul>
+                </div>
+                <div class="box box-solid box-default" style="margin-top: 20px;">
+                    <div class="box-header">
+                        <h3 class="box-title"><i class="fa fa-lightbulb-o"></i> Astuce</h3>
+                    </div>
+                    <div class="box-body">
+                        <p>Pour de meilleurs résultats, assurez-vous d'avoir un bon éclairage et une caméra propre.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+<!-- Librairie html5-qrcode (CDN) -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+    function onScanSuccess(decodedText, decodedResult) {
+        document.getElementById('qr-result').style.display = 'block';
+        document.getElementById('qr-result').innerHTML = '<strong><i class="fa fa-check-circle"></i> Contenu du QR code :</strong><br><span style="word-break:break-all;">' + decodedText + '</span>';
+    }
+    function onScanFailure(error) {
+        // Rien à faire ici (évite le spam d'erreurs)
+    }
+    let qrScanner = new Html5QrcodeScanner(
+        "qr-reader", { fps: 10, qrbox: 250 }
+    );
+    qrScanner.render(onScanSuccess, onScanFailure);
+</script>
+{% endblock %} 

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Commandes
+            <small>Liste des commandes</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Tableau de bord</a></li>
+            <li class="active">Commandes</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box">
+                    <div class="box-header">
+                        <h3 class="box-title">Liste des Commandes</h3>
+                        <div class="box-tools">
+                            <a href="{% url 'core:commande_add' %}" class="btn btn-primary btn-sm">
+                                <i class="fa fa-plus"></i> Nouvelle Commande
+                            </a>
+                        </div>
+                    </div><!-- /.box-header -->
+                    <div class="box-body table-responsive no-padding">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>N° Commande</th>
+                                    <th>Client</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                    <th>Montant</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for commande in commandes %}
+                                <tr>
+                                    <td>#{{ commande.id }}</td>
+                                    <td>{{ commande.utilisateur.get_full_name|default:commande.utilisateur.username }}</td>
+                                    <td>{{ commande.date_commande|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        {% if commande.statut == 'en_attente' %}
+                                            <span class="label label-warning">En attente</span>
+                                        {% elif commande.statut == 'confirmee' %}
+                                            <span class="label label-success">Confirmée</span>
+                                        {% elif commande.statut == 'expediee' %}
+                                            <span class="label label-info">Expédiée</span>
+                                        {% elif commande.statut == 'livree' %}
+                                            <span class="label label-primary">Livrée</span>
+                                        {% elif commande.statut == 'annulee' %}
+                                            <span class="label label-danger">Annulée</span>
+                                        {% else %}
+                                            <span class="label label-default">{{ commande.statut }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ commande.montant_total }}€</td>
+                                    <td>
+                                        <a href="{% url 'core:commande_detail' commande.pk %}" class="btn btn-xs btn-info">
+                                            <i class="fa fa-eye"></i> Voir
+                                        </a>
+                                        <a href="{% url 'core:commande_edit' commande.pk %}" class="btn btn-xs btn-warning">
+                                            <i class="fa fa-edit"></i> Modifier
+                                        </a>
+                                        <a href="{% url 'core:generate_receipt' 'a4' commande.pk %}" class="btn btn-xs btn-success" target="_blank">
+                                            <i class="fa fa-print"></i> Facture
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6">Aucune commande trouvée.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div><!-- /.box-body -->
+                </div><!-- /.box -->
+            </div>
+        </div>
+    </section><!-- /.content -->
+</aside><!-- /.right-side -->
+{% endblock %} 

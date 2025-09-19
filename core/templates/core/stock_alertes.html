@@ -1,0 +1,148 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1 class="mb-4 fw-bold text-danger">
+            <i class="fas fa-bell"></i> Alertes de Réapprovisionnement
+        </h1>
+    </section>
+    <section class="content">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card border-danger shadow">
+                    <div class="card-body text-center">
+                        <h3 class="text-danger">{{ alertes_critiques|default:"0" }}</h3>
+                        <p class="fw-semibold">Alertes critiques</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-warning shadow">
+                    <div class="card-body text-center">
+                        <h3 class="text-warning">{{ alertes_warning|default:"0" }}</h3>
+                        <p class="fw-semibold">Alertes modérées</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-primary shadow">
+                    <div class="card-body text-center">
+                        <h3 class="text-primary">{{ commandes_en_cours|default:"0" }}</h3>
+                        <p class="fw-semibold">Commandes en cours</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-success shadow">
+                    <div class="card-body text-center">
+                        <h3 class="text-success">{{ produits_ok|default:"0" }}</h3>
+                        <p class="fw-semibold">Stock normal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table: Alertes critiques -->
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-danger text-white fw-bold">
+                <i class="fas fa-exclamation-triangle"></i> Produits en rupture de stock
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Produit</th>
+                            <th>Code</th>
+                            <th>Stock</th>
+                            <th>Seuil</th>
+                            <th>Dern. vente</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for produit in produits_rupture %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="{% if produit.image %}{{ produit.image.url }}{% else %}{% static 'img/default-product.png' %}{% endif %}" class="rounded me-2" style="width:40px; height:40px;">
+                                    <div>
+                                        <strong>{{ produit.nom }}</strong><br>
+                                        <small class="text-muted">{{ produit.categorie.nom }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ produit.code }}</td>
+                            <td><span class="badge bg-danger">{{ produit.stock_actuel }}</span></td>
+                            <td>{{ produit.stock_minimum }}</td>
+                            <td>{{ produit.derniere_vente|default:"-" }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="#" class="btn btn-outline-danger">Commander</a>
+                                    <a href="#" class="btn btn-outline-secondary">Ajuster</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Aucune alerte critique</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Table: Alertes modérées -->
+        <div class="card shadow">
+            <div class="card-header bg-warning fw-bold">
+                <i class="fas fa-exclamation-circle"></i> Produits en stock faible
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Produit</th>
+                            <th>Code</th>
+                            <th>Stock</th>
+                            <th>Seuil</th>
+                            <th>Dern. vente</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for produit in produits_faible_stock %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="{% if produit.image %}{{ produit.image.url }}{% else %}{% static 'img/default-product.png' %}{% endif %}" class="rounded me-2" style="width:40px; height:40px;">
+                                    <div>
+                                        <strong>{{ produit.nom }}</strong><br>
+                                        <small class="text-muted">{{ produit.categorie.nom }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ produit.code }}</td>
+                            <td><span class="badge bg-warning text-dark">{{ produit.stock_actuel }}</span></td>
+                            <td>{{ produit.stock_minimum }}</td>
+                            <td>{{ produit.derniere_vente|default:"-" }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="#" class="btn btn-outline-warning">Commander</a>
+                                    <a href="#" class="btn btn-outline-secondary">Ajuster</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Aucune alerte modérée</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %} 

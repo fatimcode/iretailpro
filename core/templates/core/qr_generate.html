@@ -1,0 +1,76 @@
+{% extends "core/base.html" %}
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>Générer un QR Code Mobile Money</h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li><a href="#">QR Codes</a></li>
+            <li class="active">Générer</li>
+        </ol>
+    </section>
+    <section class="content">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Informations Mobile Money</h3>
+                    </div>
+                    <form method="post" action="">
+                        {% csrf_token %}
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label for="compagnie">Compagnie Mobile Money</label>
+                                <select class="form-control" id="compagnie" name="compagnie" required>
+                                    <option value="">-- Sélectionner --</option>
+                                    <option value="Orange Money" {% if compagnie == 'Orange Money' %}selected{% endif %}>Orange Money</option>
+                                    <option value="MTN Mobile Money" {% if compagnie == 'MTN Mobile Money' %}selected{% endif %}>MTN Mobile Money</option>
+                                    <option value="Moov Money" {% if compagnie == 'Moov Money' %}selected{% endif %}>Moov Money</option>
+                                    <option value="Wave" {% if compagnie == 'Wave' %}selected{% endif %}>Wave</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="numero">Numéro de téléphone</label>
+                                <input type="text" class="form-control" id="numero" name="numero" placeholder="Ex: +2250700000000" value="{{ numero|default:'' }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="montant">Montant (optionnel)</label>
+                                <input type="number" class="form-control" id="montant" name="montant" placeholder="Ex: 10000" value="{{ montant|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="box-footer">
+                            <button type="submit" class="btn btn-primary"><i class="fa fa-qrcode"></i> Générer le QR Code</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-6">
+                {% if qr_image_base64 %}
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">QR Code généré</h3>
+                    </div>
+                    <div class="box-body text-center">
+                        <img src="data:image/png;base64,{{ qr_image_base64 }}" alt="QR Code Mobile Money" style="max-width: 100%; height: auto;" />
+                        <p class="text-muted" style="margin-top:10px;">Scannez ce QR code avec l'application de la compagnie choisie pour initier le paiement.</p>
+                        <ul class="list-unstyled text-left" style="margin-top:10px;">
+                            <li><strong>Compagnie :</strong> {{ compagnie }}</li>
+                            <li><strong>Numéro :</strong> {{ numero }}</li>
+                            {% if montant %}<li><strong>Montant :</strong> {{ montant }} F CFA</li>{% endif %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="callout callout-info">
+                    <h4><i class="fa fa-info-circle"></i> Astuce</h4>
+                    <p>Le QR code généré encode les informations saisies. Pour une intégration complète, adaptez le format du QR code selon les standards de chaque opérateur Mobile Money.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %} 

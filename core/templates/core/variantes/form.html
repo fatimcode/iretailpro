@@ -1,0 +1,139 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>
+            {{ title }}
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:accueil' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li><a href="{% url 'core:variantes_liste' %}">Variantes</a></li>
+            <li class="active">{{ submit_text }}</li>
+        </ol>
+    </section>
+
+    <section class="content">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">{{ submit_text }}</h3>
+                    </div>
+                    <form role="form" method="post">
+                        {% csrf_token %}
+                        <div class="box-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.produit.errors %}has-error{% endif %}">
+                                        <label for="{{ form.produit.id_for_label }}">Produit *</label>
+                                        {{ form.produit }}
+                                        {% for error in form.produit.errors %}
+                                            <span class="help-block">{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.type_variante.errors %}has-error{% endif %}">
+                                        <label for="{{ form.type_variante.id_for_label }}">Type de variante *</label>
+                                        {{ form.type_variante }}
+                                        {% for error in form.type_variante.errors %}
+                                            <span class="help-block">{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.valeur.errors %}has-error{% endif %}">
+                                        <label for="{{ form.valeur.id_for_label }}">Valeur de la variante *</label>
+                                        {{ form.valeur }}
+                                        {% for error in form.valeur.errors %}
+                                            <span class="help-block">{{ error }}</span>
+                                        {% endfor %}
+                                        <p class="help-block">Ex: Rouge, XL, Cuir, etc.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.prix_supplement.errors %}has-error{% endif %}">
+                                        <label for="{{ form.prix_supplement.id_for_label }}">Prix supplémentaire</label>
+                                        <div class="input-group">
+                                            {{ form.prix_supplement }}
+                                            <span class="input-group-addon">€</span>
+                                        </div>
+                                        {% for error in form.prix_supplement.errors %}
+                                            <span class="help-block">{{ error }}</span>
+                                        {% endfor %}
+                                        <p class="help-block">Prix en plus par rapport au prix de base du produit</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.stock.errors %}has-error{% endif %}">
+                                        <label for="{{ form.stock.id_for_label }}">Stock initial</label>
+                                        {{ form.stock }}
+                                        {% for error in form.stock.errors %}
+                                            <span class="help-block">{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.stock_minimum.errors %}has-error{% endif %}">
+                                        <label for="{{ form.stock_minimum.id_for_label }}">Stock minimum</label>
+                                        {{ form.stock_minimum }}
+                                        {% for error in form.stock_minimum.errors %}
+                                            <span class="help-block">{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="checkbox">
+                                            <label>
+                                                {{ form.actif }} Variante active
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="box-footer">
+                            <button type="submit" class="btn btn-primary">{{ submit_text }}</button>
+                            <a href="{% url 'core:variantes_liste' %}" class="btn btn-danger">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="box box-solid">
+                    <div class="box-header">
+                        <h3 class="box-title">Informations</h3>
+                    </div>
+                    <div class="box-body">
+                        <h5>Types de variantes disponibles :</h5>
+                        <p>
+                            <span class="label label-primary">Taille</span> - S, M, L, XL, etc.<br>
+                            <span class="label label-success">Couleur</span> - Rouge, Bleu, Noir, etc.<br>
+                            <span class="label label-warning">Matière</span> - Cuir, Tissu, Métal, etc.<br>
+                            <span class="label label-default">Autre</span> - Options personnalisées
+                        </p>
+                        <hr>
+                        <h5>Conseils :</h5>
+                        <p>
+                            <i class="fa fa-info-circle"></i> La référence sera générée automatiquement<br>
+                            <i class="fa fa-info-circle"></i> Le prix supplémentaire s'ajoute au prix de base<br>
+                            <i class="fa fa-info-circle"></i> Le stock minimum déclenche les alertes
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %} 

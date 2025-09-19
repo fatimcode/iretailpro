@@ -1,0 +1,129 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Gestion des Variantes</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Accueil</a></li>
+                        <li class="breadcrumb-item active">Variantes</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Liste des Variantes</h3>
+                            <div class="card-tools">
+                                <a href="{% url 'core:variante_add' %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Nouvelle Variante
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {% if variantes %}
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Produit</th>
+                                                <th>Type</th>
+                                                <th>Valeur</th>
+                                                <th>Prix Supplément</th>
+                                                <th>Stock</th>
+                                                <th>Référence</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for variante in variantes %}
+                                            <tr>
+                                                <td>
+                                                    <a href="{% url 'core:detail_produit' variante.produit.slug %}">
+                                                        {{ variante.produit.nom }}
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <span class="badge badge-info">{{ variante.get_nom_display }}</span>
+                                                </td>
+                                                <td>{{ variante.valeur }}</td>
+                                                <td>
+                                                    {% if variante.prix_supplement > 0 %}
+                                                        <span class="text-success">+{{ variante.prix_supplement }}€</span>
+                                                    {% else %}
+                                                        <span class="text-muted">Aucun</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if variante.stock_insuffisant %}
+                                                        <span class="badge badge-danger">{{ variante.stock }}</span>
+                                                    {% elif variante.stock <= variante.stock_minimum %}
+                                                        <span class="badge badge-warning">{{ variante.stock }}</span>
+                                                    {% else %}
+                                                        <span class="badge badge-success">{{ variante.stock }}</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <code>{{ variante.code_sku }}</code>
+                                                </td>
+                                                <td>
+                                                    {% if variante.actif %}
+                                                        <span class="badge badge-success">Actif</span>
+                                                    {% else %}
+                                                        <span class="badge badge-secondary">Inactif</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group">
+                                                        <a href="{% url 'core:variante_detail' variante.pk %}" 
+                                                           class="btn btn-sm btn-info" title="Voir">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                        <a href="{% url 'core:variante_edit' variante.pk %}" 
+                                                           class="btn btn-sm btn-warning" title="Modifier">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <a href="{% url 'core:variante_delete' variante.pk %}" 
+                                                           class="btn btn-sm btn-danger" title="Supprimer">
+                                                            <i class="fas fa-trash"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                                    <h4 class="text-muted">Aucune variante trouvée</h4>
+                                    <p class="text-muted">Commencez par créer votre première variante de produit.</p>
+                                    <a href="{% url 'core:variante_add' %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Créer une variante
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %} 

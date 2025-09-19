@@ -1,0 +1,253 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<!-- Right side column. Contains the navbar and content of the page -->
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Gestion des Stocks
+            <small>Alertes et surveillance</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li class="active">Stocks</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <!-- Info boxes -->
+        <div class="row">
+            <div class="col-md-3 col-sm-6 col-xs-12">
+                <div class="info-box">
+                    <span class="info-box-icon bg-aqua"><i class="fa fa-cubes"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Total Produits</span>
+                        <span class="info-box-number">{{ total_produits|default:"0" }}</span>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 70%"></div>
+                        </div>
+                        <span class="progress-description">
+                            En stock
+                        </span>
+                    </div><!-- /.info-box-content -->
+                </div><!-- /.info-box -->
+            </div><!-- /.col -->
+            <div class="col-md-3 col-sm-6 col-xs-12">
+                <div class="info-box">
+                    <span class="info-box-icon bg-red"><i class="fa fa-exclamation-triangle"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Alertes Stock</span>
+                        <span class="info-box-number">{{ alertes_count|default:"0" }}</span>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 30%"></div>
+                        </div>
+                        <span class="progress-description">
+                            Produits en rupture
+                        </span>
+                    </div><!-- /.info-box-content -->
+                </div><!-- /.info-box -->
+            </div><!-- /.col -->
+            <div class="col-md-3 col-sm-6 col-xs-12">
+                <div class="info-box">
+                    <span class="info-box-icon bg-yellow"><i class="fa fa-warning"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Stock Faible</span>
+                        <span class="info-box-number">{{ stock_faible_count|default:"0" }}</span>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 50%"></div>
+                        </div>
+                        <span class="progress-description">
+                            Sous le seuil
+                        </span>
+                    </div><!-- /.info-box-content -->
+                </div><!-- /.info-box -->
+            </div><!-- /.col -->
+            <div class="col-md-3 col-sm-6 col-xs-12">
+                <div class="info-box">
+                    <span class="info-box-icon bg-green"><i class="fa fa-check"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Stock OK</span>
+                        <span class="info-box-number">{{ stock_ok_count|default:"0" }}</span>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 80%"></div>
+                        </div>
+                        <span class="progress-description">
+                            Niveau normal
+                        </span>
+                    </div><!-- /.info-box-content -->
+                </div><!-- /.info-box -->
+            </div><!-- /.col -->
+        </div><!-- /.row -->
+
+        <!-- Main row -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">État des stocks</h3>
+                        <div class="box-tools pull-right">
+                            <div class="input-group">
+                                <input type="text" id="search-stock" class="form-control" placeholder="Rechercher un produit...">
+                                <span class="input-group-btn">
+                                    <button class="btn btn-default" type="button"><i class="fa fa-search"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="stock-table">
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Stock Actuel</th>
+                                        <th>Seuil d'Alerte</th>
+                                        <th>Statut</th>
+                                        <th>Dernière Mise à Jour</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for stock in stocks %}
+                                    <tr class="{% if stock.stock <= stock.seuil_alerte %}danger{% elif stock.stock <= stock.seuil_alerte_150 %}warning{% else %}success{% endif %}">
+                                        <td>
+                                            <div class="product-info">
+                                                {% if stock.produit.image %}
+                                                <img src="{{ stock.produit.image.url }}" alt="{{ stock.produit.nom }}" class="img-circle" style="width: 30px; height: 30px; margin-right: 10px;">
+                                                {% else %}
+                                                <img src="{% static 'img/no-image.png' %}" alt="Pas d'image" class="img-circle" style="width: 30px; height: 30px; margin-right: 10px;">
+                                                {% endif %}
+                                                <strong>{{ stock.produit.nom }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ stock.produit.reference|default:"N/A" }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="label label-{% if stock.stock <= stock.seuil_alerte %}danger{% elif stock.stock <= stock.seuil_alerte_150 %}warning{% else %}success{% endif %}">
+                                                {{ stock.stock }}
+                                            </span>
+                                        </td>
+                                        <td>{{ stock.seuil_alerte }}</td>
+                                        <td>
+                                            {% if stock.stock <= stock.seuil_alerte %}
+                                            <span class="label label-danger">
+                                                <i class="fa fa-exclamation-triangle"></i> Rupture
+                                            </span>
+                                            {% elif stock.stock <= stock.seuil_alerte_150 %}
+                                            <span class="label label-warning">
+                                                <i class="fa fa-warning"></i> Faible
+                                            </span>
+                                            {% else %}
+                                            <span class="label label-success">
+                                                <i class="fa fa-check"></i> OK
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ stock.derniere_mise_a_jour|date:"d/m/Y H:i"|default:"Jamais" }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-xs btn-primary" data-toggle="modal" data-target="#ajuster-stock-{{ stock.id }}">
+                                                    <i class="fa fa-edit"></i> Ajuster
+                                                </button>
+                                                {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-xs btn-info"> #}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center">
+                                            <p class="text-muted">Aucun produit en stock</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="box-footer clearfix">
+                        <div class="pull-left">
+                            <p class="text-muted">
+                                Affichage de {{ stocks|length }} produit{{ stocks|length|pluralize }}
+                            </p>
+                        </div>
+                        {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-primary"> #}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Actions rapides</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-warning btn-block"> #}
+                            </div>
+                            <div class="col-md-6">
+                                {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-danger btn-block"> #}
+                            </div>
+                        </div>
+                        <br>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-info btn-block"> #}
+                            </div>
+                            <div class="col-md-6">
+                                {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-success btn-block"> #}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Alertes récentes</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="alert alert-danger">
+                            <h4><i class="fa fa-exclamation-triangle"></i> Produits en rupture</h4>
+                            <p>{{ alertes_count|default:"0" }} produit{{ alertes_count|default:"0"|pluralize }} nécessitent un réapprovisionnement urgent.</p>
+                        </div>
+                        <div class="alert alert-warning">
+                            <h4><i class="fa fa-warning"></i> Stock faible</h4>
+                            <p>{{ stock_faible_count|default:"0" }} produit{{ stock_faible_count|default:"0"|pluralize }} approchent du seuil d'alerte.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- /.content -->
+</aside><!-- /.right-side -->
+
+<script>
+$(document).ready(function() {
+    // Search functionality
+    $('#search-stock').on('keyup', function() {
+        const searchTerm = $(this).val().toLowerCase();
+        $('#stock-table tbody tr').each(function() {
+            const productName = $(this).find('td:first').text().toLowerCase();
+            if (productName.includes(searchTerm)) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+});
+</script>
+{% endblock %} 

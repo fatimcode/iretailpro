@@ -1,0 +1,70 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>Configuration de la Sécurité <small>Gérez les options de sécurité de l'application</small></h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li><a href="#">Configuration</a></li>
+            <li class="active">Sécurité</li>
+        </ol>
+    </section>
+    
+    <section class="content">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-7">
+                    <!-- Authentification à deux facteurs -->
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <h3 class="box-title"><i class="fa fa-shield"></i> Authentification à deux facteurs (2FA)</h3>
+                        </div>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label>{{ form.two_factor_authentication_active }} {{ form.two_factor_authentication_active.label }}</label>
+                                <p class="help-block">Recommander ou obliger les utilisateurs à configurer une deuxième étape de vérification.</p>
+                            </div>
+                            <div class="form-group">
+                                <label>{{ form.force_2fa_for_staff }} {{ form.force_2fa_for_staff.label }}</label>
+                                <p class="help-block">Si activé, tous les membres du personnel devront configurer la 2FA pour accéder au back-office.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Politique de mot de passe -->
+                    <div class="box box-danger">
+                        <div class="box-header with-border">
+                            <h3 class="box-title"><i class="fa fa-key"></i> Politique de mot de passe</h3>
+                        </div>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label for="{{ form.password_min_length.id_for_label }}">{{ form.password_min_length.label }}</label>
+                                {{ form.password_min_length }}
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group"><label>{{ form.password_require_uppercase }} {{ form.password_require_uppercase.label }}</label></div>
+                                    <div class="form-group"><label>{{ form.password_require_lowercase }} {{ form.password_require_lowercase.label }}</label></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group"><label>{{ form.password_require_number }} {{ form.password_require_number.label }}</label></div>
+                                    <div class="form-group"><label>{{ form.password_require_special_char }} {{ form.password_require_special_char.label }}</label></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="box box-solid">
+                        <div class="box-body">
+                            <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa fa-save"></i> Enregistrer les modifications</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
+</aside>
+{% endblock %}

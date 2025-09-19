@@ -1,0 +1,287 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<!-- Right side column. Contains the navbar and content of the page -->
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Ajouter un Utilisateur
+            <small>Créer un nouveau compte</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li><a href="{% url 'core:users_list' %}"><i class="fa fa-users"></i> Utilisateurs</a></li>
+            <li class="active">Ajouter</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Informations de l'utilisateur</h3>
+                    </div>
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="box-body">
+                            {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <h4><i class="fa fa-exclamation-triangle"></i> Erreurs de validation</h4>
+                                <ul>
+                                    {% for field, errors in form.errors.items %}
+                                        {% for error in errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.first_name.errors %}has-error{% endif %}">
+                                        <label for="{{ form.first_name.id_for_label }}">Prénom *</label>
+                                        <input type="text" name="first_name" id="{{ form.first_name.id_for_label }}" class="form-control" placeholder="Prénom" value="{{ form.first_name.value|default:'' }}" required>
+                                        {% if form.first_name.errors %}
+                                        <span class="help-block">{{ form.first_name.errors.0 }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.last_name.errors %}has-error{% endif %}">
+                                        <label for="{{ form.last_name.id_for_label }}">Nom *</label>
+                                        <input type="text" name="last_name" id="{{ form.last_name.id_for_label }}" class="form-control" placeholder="Nom" value="{{ form.last_name.value|default:'' }}" required>
+                                        {% if form.last_name.errors %}
+                                        <span class="help-block">{{ form.last_name.errors.0 }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.username.errors %}has-error{% endif %}">
+                                        <label for="{{ form.username.id_for_label }}">Nom d'utilisateur *</label>
+                                        <input type="text" name="username" id="{{ form.username.id_for_label }}" class="form-control" placeholder="nom_utilisateur" value="{{ form.username.value|default:'' }}" required>
+                                        {% if form.username.errors %}
+                                        <span class="help-block">{{ form.username.errors.0 }}</span>
+                                        {% endif %}
+                                        <small class="help-block">Utilisé pour la connexion</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.email.errors %}has-error{% endif %}">
+                                        <label for="{{ form.email.id_for_label }}">Email *</label>
+                                        <input type="email" name="email" id="{{ form.email.id_for_label }}" class="form-control" placeholder="email@exemple.com" value="{{ form.email.value|default:'' }}" required>
+                                        {% if form.email.errors %}
+                                        <span class="help-block">{{ form.email.errors.0 }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.password1.errors %}has-error{% endif %}">
+                                        <label for="{{ form.password1.id_for_label }}">Mot de passe *</label>
+                                        <input type="password" name="password1" id="{{ form.password1.id_for_label }}" class="form-control" placeholder="Mot de passe" required>
+                                        {% if form.password1.errors %}
+                                        <span class="help-block">{{ form.password1.errors.0 }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.password2.errors %}has-error{% endif %}">
+                                        <label for="{{ form.password2.id_for_label }}">Confirmer le mot de passe *</label>
+                                        <input type="password" name="password2" id="{{ form.password2.id_for_label }}" class="form-control" placeholder="Confirmer le mot de passe" required>
+                                        {% if form.password2.errors %}
+                                        <span class="help-block">{{ form.password2.errors.0 }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="id_telephone">Téléphone</label>
+                                        <input type="tel" name="telephone" id="id_telephone" class="form-control" placeholder="+33 1 23 45 67 89">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="id_date_naissance">Date de naissance</label>
+                                        <input type="date" name="date_naissance" id="id_date_naissance" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_adresse">Adresse</label>
+                                <textarea name="adresse" id="id_adresse" class="form-control" rows="3" placeholder="Adresse complète"></textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="id_ville">Ville</label>
+                                        <input type="text" name="ville" id="id_ville" class="form-control" placeholder="Paris">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="id_code_postal">Code postal</label>
+                                        <input type="text" name="code_postal" id="id_code_postal" class="form-control" placeholder="75001">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="id_pays">Pays</label>
+                                        <input type="text" name="pays" id="id_pays" class="form-control" placeholder="France" value="France">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <h4>Paramètres du compte</h4>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" name="is_active" checked> Compte actif
+                                        </label>
+                                        <small class="help-block">L'utilisateur peut se connecter</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" name="is_staff"> Accès administrateur
+                                        </label>
+                                        <small class="help-block">Accès au panneau d'administration</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_groups">Groupes</label>
+                                <select name="groups" id="id_groups" class="form-control" multiple>
+                                    <option value="1">Utilisateurs</option>
+                                    <option value="2">Vendeurs</option>
+                                    <option value="3">Administrateurs</option>
+                                </select>
+                                <small class="help-block">Maintenez Ctrl (Cmd sur Mac) pour sélectionner plusieurs groupes</small>
+                            </div>
+                        </div>
+                        <div class="box-footer">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <a href="{% url 'core:users_list' %}" class="btn btn-default">
+                                        <i class="fa fa-arrow-left"></i> Retour à la liste
+                                    </a>
+                                </div>
+                                <div class="col-md-6 text-right">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa fa-save"></i> Créer l'utilisateur
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Aide</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="alert alert-info">
+                            <h4><i class="fa fa-info"></i> Informations importantes</h4>
+                            <ul>
+                                <li>Le nom d'utilisateur doit être unique</li>
+                                <li>L'email sera utilisé pour les notifications</li>
+                                <li>Le mot de passe doit être sécurisé</li>
+                                <li>Les champs marqués * sont obligatoires</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <h4><i class="fa fa-warning"></i> Sécurité</h4>
+                            <ul>
+                                <li>Choisissez un mot de passe fort</li>
+                                <li>Vérifiez les permissions accordées</li>
+                                <li>Activez l'authentification à deux facteurs si nécessaire</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Actions rapides</h3>
+                    </div>
+                    <div class="box-body">
+                        <a href="{% url 'core:users_list' %}" class="btn btn-info btn-block">
+                            <i class="fa fa-list"></i> Voir tous les utilisateurs
+                        </a>
+                        <a href="{% url 'core:clients_list' %}" class="btn btn-primary btn-block">
+                            <i class="fa fa-users"></i> Gérer les clients
+                        </a>
+                        <a href="{% url 'core:rapports' %}" class="btn btn-warning btn-block">
+                            <i class="fa fa-chart-bar"></i> Rapports utilisateurs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- /.content -->
+</aside><!-- /.right-side -->
+
+<script>
+$(document).ready(function() {
+    // Améliorer l'apparence des champs de formulaire
+    $('input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="date"], textarea, select').addClass('form-control');
+    
+    // Validation en temps réel
+    $('#id_password2').on('input', function() {
+        const password1 = $('#id_password1').val();
+        const password2 = $(this).val();
+        
+        if (password1 !== password2) {
+            $(this).closest('.form-group').addClass('has-error');
+            if (!$(this).next('.help-block').length) {
+                $(this).after('<span class="help-block">Les mots de passe ne correspondent pas</span>');
+            }
+        } else {
+            $(this).closest('.form-group').removeClass('has-error');
+            $(this).next('.help-block').remove();
+        }
+    });
+    
+    // Validation de l'email
+    $('#id_email').on('input', function() {
+        const email = $(this).val();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (email && !emailRegex.test(email)) {
+            $(this).closest('.form-group').addClass('has-error');
+            if (!$(this).next('.help-block').length) {
+                $(this).after('<span class="help-block">Format d\'email invalide</span>');
+            }
+        } else {
+            $(this).closest('.form-group').removeClass('has-error');
+            $(this).next('.help-block').remove();
+        }
+    });
+});
+</script>
+{% endblock %} 

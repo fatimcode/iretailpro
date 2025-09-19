@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>Détails Utilisateur<small>{{ user_obj.get_full_name }}</small></h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Tableau de bord</a></li>
+            <li><a href="{% url 'core:users_list' %}">Utilisateurs</a></li>
+            <li class="active">Détails</li>
+        </ol>
+    </section>
+    <section class="content">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Informations de l'utilisateur</h3>
+                        <div class="box-tools pull-right">
+                            <a href="{% url 'core:user_edit' user_obj.pk %}" class="btn btn-warning btn-sm">
+                                <i class="fa fa-edit"></i> Modifier
+                            </a>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Nom:</strong>
+                                <p class="text-muted">{{ user_obj.last_name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Prénom:</strong>
+                                <p class="text-muted">{{ user_obj.first_name }}</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Email:</strong>
+                                <p class="text-muted">{{ user_obj.email }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Rôle:</strong>
+                                <p class="text-muted">{{ user_obj.role|default:"-" }}</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <strong>Statut:</strong>
+                                {% if user_obj.is_active %}
+                                    <span class="label label-success">Actif</span>
+                                {% else %}
+                                    <span class="label label-danger">Inactif</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %} 

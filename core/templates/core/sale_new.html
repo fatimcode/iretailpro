@@ -1,0 +1,183 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle Vente{% endblock %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>
+            Ventes
+            <small>Nouvelle Vente</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:home' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li><a href="{% url 'core:sales_history' %}">Ventes</a></li>
+            <li class="active">Nouvelle Vente</li>
+        </ol>
+    </section>
+
+    <section class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Enregistrer une nouvelle vente</h3>
+                    </div>
+                    <div class="box-body">
+                        <form method="post" id="sale-form">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="id_client">Client</label>
+                                        {{ form.client }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="id_methode_paiement">Méthode de paiement</label>
+                                        {{ form.methode_paiement }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_notes">Notes</label>
+                                {{ form.notes }}
+                            </div>
+
+                            <h4>Articles de la vente</h4>
+                            <table class="table table-bordered table-striped" id="item-table">
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Quantité</th>
+                                        <th>Prix unitaire</th>
+                                        <th>TVA (%)</th>
+                                        <th>Total Ligne</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{ formset.management_form }}
+                                    {% for form_item in formset %}
+                                    <tr class="formset-row">
+                                        <td>{{ form_item.produit }}</td>
+                                        <td>{{ form_item.quantite }}</td>
+                                        <td>{{ form_item.prix_unitaire }}</td>
+                                        <td>{{ form_item.tva }}</td>
+                                        <td><input type="text" class="form-control total-ligne" readonly></td>
+                                        <td>
+                                            {% if formset.can_delete %}
+                                                {{ form_item.DELETE }}
+                                            {% endif %}
+                                            <button type="button" class="btn btn-danger btn-sm remove-item">Supprimer</button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <button type="button" class="btn btn-info add-item-button">Ajouter un article</button>
+                            
+                            <div class="box-footer">
+                                <button type="submit" class="btn btn-success">Enregistrer la Vente</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+
+{{ formset.media }}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var itemTable = document.getElementById('item-table');
+        var addItemButton = document.querySelector('.add-item-button');
+        var totalForms = document.querySelector('#id_form-TOTAL_FORMS');
+
+        function updateElementIndex(el, prefix, ndx) {
+            var id_regex = new RegExp(prefix + '-(\d+|__prefix__)-');
+            var replacement = prefix + '-' + ndx + '-';
+            if (el.id) el.id = el.id.replace(id_regex, replacement);
+            if (el.name) el.name = el.name.replace(id_regex, replacement);
+            if (el.htmlFor) el.htmlFor = el.htmlFor.replace(id_regex, replacement);
+        }
+
+        function calculateLineTotal(row) {
+            var quantity = parseFloat(row.querySelector('[name$="-quantite"]').value) || 0;
+            var unitPrice = parseFloat(row.querySelector('[name$="-prix_unitaire"]').value) || 0;
+            var tvaRate = parseFloat(row.querySelector('[name$="-tva"]').value) || 0;
+            var total = quantity * unitPrice;
+            var totalWithTva = total * (1 + tvaRate / 100);
+            row.querySelector('.total-ligne').value = totalWithTva.toFixed(2) + ' €';
+        }
+
+        function attachEventListeners(row) {
+            var quantityInput = row.querySelector('[name$="-quantite"]');
+            var unitPriceInput = row.querySelector('[name$="-prix_unitaire"]');
+            var tvaInput = row.querySelector('[name$="-tva"]');
+            var removeButton = row.querySelector('.remove-item');
+
+            if (quantityInput) quantityInput.addEventListener('input', function() { calculateLineTotal(row); });
+            if (unitPriceInput) unitPriceInput.addEventListener('input', function() { calculateLineTotal(row); });
+            if (tvaInput) tvaInput.addEventListener('input', function() { calculateLineTotal(row); });
+
+            if (removeButton) {
+                removeButton.addEventListener('click', function() {
+                    row.remove();
+                    // Update indices of remaining forms
+                    var rows = itemTable.querySelectorAll('.formset-row');
+                    for (var i = 0; i < rows.length; i++) {
+                        updateElementIndex(rows[i], 'form', i);
+                        rows[i].querySelectorAll('input, select, textarea').forEach(function(input) {
+                            updateElementIndex(input, 'form', i);
+                        });
+                    }
+                    totalForms.value = rows.length;
+                    updateLineTotals(); // Recalculate all totals after removal
+                });
+            }
+            calculateLineTotal(row); // Initial calculation for existing rows
+        }
+
+        function updateLineTotals() {
+            itemTable.querySelectorAll('.formset-row').forEach(function(row) {
+                calculateLineTotal(row);
+            });
+        }
+
+        // Attach listeners to initial forms
+        itemTable.querySelectorAll('.formset-row').forEach(attachEventListeners);
+
+        addItemButton.addEventListener('click', function() {
+            var newForm = itemTable.querySelector('.formset-row').cloneNode(true);
+            var formIdx = parseInt(totalForms.value);
+            
+            newForm.querySelectorAll('input, select, textarea').forEach(function(input) {
+                updateElementIndex(input, 'form', formIdx);
+                if (input.type !== 'hidden' && input.className.indexOf('total-ligne') === -1) {
+                    input.value = ''; // Clear values for new row
+                }
+                if (input.type === 'checkbox') {
+                    input.checked = false;
+                }
+            });
+
+            // Ensure the DELETE checkbox is unchecked for new rows
+            var deleteCheckbox = newForm.querySelector('[name$="-DELETE"]');
+            if (deleteCheckbox) {
+                deleteCheckbox.checked = false;
+            }
+
+            itemTable.querySelector('tbody').appendChild(newForm);
+            attachEventListeners(newForm);
+            totalForms.value = formIdx + 1;
+        });
+    });
+</script>
+{% endblock %} 

@@ -1,0 +1,220 @@
+{% extends 'core/base_karl.html' %}
+{% load static %}
+
+{% block page_title %}Boutique{% endblock %}
+
+{% block content %}
+{% include 'core/karl_shop_styles.html' %}
+    <!-- Category Navigation -->
+    <div class="container-fluid bg-light py-3 mb-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="category-nav text-center">
+                        <ul class="nav nav-pills justify-content-center">
+                            <li class="nav-item mx-3">
+                                <a class="nav-link active text-uppercase font-weight-bold" href="{% url 'core:karl_shop' %}" style="color: #333; border: none; background: none;">ALL</a>
+                            </li>
+                            <li class="nav-item mx-3">
+                                <a class="nav-link text-uppercase font-weight-bold" href="{% url 'core:karl_shop' %}?categorie=femme" style="color: #999; border: none; background: none;">WOMAN</a>
+                            </li>
+                            <li class="nav-item mx-3">
+                                <a class="nav-link text-uppercase font-weight-bold" href="{% url 'core:karl_shop' %}?categorie=homme" style="color: #999; border: none; background: none;">MAN</a>
+                            </li>
+                            <li class="nav-item mx-3">
+                                <a class="nav-link text-uppercase font-weight-bold" href="{% url 'core:karl_shop' %}?categorie=accessoires" style="color: #999; border: none; background: none;">ACCESSORIES</a>
+                            </li>
+                            <li class="nav-item mx-3">
+                                <a class="nav-link text-uppercase font-weight-bold" href="{% url 'core:karl_shop' %}?categorie=chaussures" style="color: #999; border: none; background: none;">SHOES</a>
+                            </li>
+                            <li class="nav-item mx-3">
+                                <a class="nav-link text-uppercase font-weight-bold" href="{% url 'core:karl_shop' %}?categorie=enfants" style="color: #999; border: none; background: none;">KIDS</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Area Start -->
+    <section class="shop_grid_area py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="shop_grid_product_area">
+
+                        <div class="row g-4">
+                            <!-- Produit 1 - Style moderne -->
+                            <div class="col-md-4 mb-4">
+                                <div class="product-card h-100 border-0 shadow-sm">
+                                    <div class="product-img-wrapper position-relative overflow-hidden">
+                                        <img src="{% static 'static-e/img/product-img/product-1.jpg' %}" 
+                                             class="card-img-top product-main-img" 
+                                             alt="Blazer Blanc" 
+                                             style="height: 350px; object-fit: cover; transition: transform 0.3s;">
+                                        <img src="{% static 'static-e/img/product-img/product-2.jpg' %}" 
+                                             class="card-img-top product-hover-img position-absolute top-0 start-0" 
+                                             alt="Blazer Blanc" 
+                                             style="height: 350px; object-fit: cover; opacity: 0; transition: opacity 0.3s;">
+                                        <div class="product-overlay position-absolute w-100 h-100 d-flex align-items-center justify-content-center" 
+                                             style="top: 0; left: 0; background: rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.3s;">
+                                            <button class="btn btn-dark btn-sm px-4">Voir le produit</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body text-center p-3">
+                                        <h6 class="card-title mb-1 font-weight-normal">Blazer Blanc Élégant</h6>
+                                        <p class="card-text text-muted small mb-2">Femme</p>
+                                        <p class="card-text font-weight-bold mb-0">89€</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Produit 2 -->
+                            <div class="col-md-4 mb-4">
+                                <div class="product-card h-100 border-0 shadow-sm">
+                                    <div class="product-img-wrapper position-relative overflow-hidden">
+                                        <img src="{% static 'static-e/img/product-img/product-3.jpg' %}" 
+                                             class="card-img-top product-main-img" 
+                                             alt="T-shirt Rock" 
+                                             style="height: 350px; object-fit: cover; transition: transform 0.3s;">
+                                        <img src="{% static 'static-e/img/product-img/product-4.jpg' %}" 
+                                             class="card-img-top product-hover-img position-absolute top-0 start-0" 
+                                             alt="T-shirt Rock" 
+                                             style="height: 350px; object-fit: cover; opacity: 0; transition: opacity 0.3s;">
+                                        <span class="badge bg-success position-absolute" style="top: 10px; left: 10px;">Nouveau</span>
+                                        <div class="product-overlay position-absolute w-100 h-100 d-flex align-items-center justify-content-center" 
+                                             style="top: 0; left: 0; background: rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.3s;">
+                                            <button class="btn btn-dark btn-sm px-4">Voir le produit</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body text-center p-3">
+                                        <h6 class="card-title mb-1 font-weight-normal">T-shirt Rock Attitude</h6>
+                                        <p class="card-text text-muted small mb-2">Femme</p>
+                                        <p class="card-text font-weight-bold mb-0">25€</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Produit 3 -->
+                            <div class="col-md-4 mb-4">
+                                <div class="product-card h-100 border-0 shadow-sm">
+                                    <div class="product-img-wrapper position-relative overflow-hidden">
+                                        <img src="{% static 'static-e/img/product-img/product-5.jpg' %}" 
+                                             class="card-img-top product-main-img" 
+                                             alt="Sweat Homegirl" 
+                                             style="height: 350px; object-fit: cover; transition: transform 0.3s;">
+                                        <img src="{% static 'static-e/img/product-img/product-6.jpg' %}" 
+                                             class="card-img-top product-hover-img position-absolute top-0 start-0" 
+                                             alt="Sweat Homegirl" 
+                                             style="height: 350px; object-fit: cover; opacity: 0; transition: opacity 0.3s;">
+                                        <div class="product-overlay position-absolute w-100 h-100 d-flex align-items-center justify-content-center" 
+                                             style="top: 0; left: 0; background: rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.3s;">
+                                            <button class="btn btn-dark btn-sm px-4">Voir le produit</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body text-center p-3">
+                                        <h6 class="card-title mb-1 font-weight-normal">Sweat Homegirl</h6>
+                                        <p class="card-text text-muted small mb-2">Femme</p>
+                                        <p class="card-text font-weight-bold mb-0">45€</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Produit 4 -->
+                            <div class="col-md-4 mb-4">
+                                <div class="product-card h-100 border-0 shadow-sm">
+                                    <div class="product-img-wrapper position-relative overflow-hidden">
+                                        <img src="{% static 'static-e/img/product-img/product-7.jpg' %}" 
+                                             class="card-img-top product-main-img" 
+                                             alt="Robe Été" 
+                                             style="height: 350px; object-fit: cover; transition: transform 0.3s;">
+                                        <img src="{% static 'static-e/img/product-img/product-8.jpg' %}" 
+                                             class="card-img-top product-hover-img position-absolute top-0 start-0" 
+                                             alt="Robe Été" 
+                                             style="height: 350px; object-fit: cover; opacity: 0; transition: opacity 0.3s;">
+                                        <span class="badge bg-danger position-absolute" style="top: 10px; left: 10px;">-20%</span>
+                                        <div class="product-overlay position-absolute w-100 h-100 d-flex align-items-center justify-content-center" 
+                                             style="top: 0; left: 0; background: rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.3s;">
+                                            <button class="btn btn-dark btn-sm px-4">Voir le produit</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body text-center p-3">
+                                        <h6 class="card-title mb-1 font-weight-normal">Robe d'Été Florale</h6>
+                                        <p class="card-text text-muted small mb-2">Femme</p>
+                                        <p class="card-text font-weight-bold mb-0">
+                                            <span class="text-muted text-decoration-line-through me-2">65€</span>52€
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Produit 5 -->
+                            <div class="col-md-4 mb-4">
+                                <div class="product-card h-100 border-0 shadow-sm">
+                                    <div class="product-img-wrapper position-relative overflow-hidden">
+                                        <img src="{% static 'static-e/img/product-img/product-9.jpg' %}" 
+                                             class="card-img-top product-main-img" 
+                                             alt="Jean Skinny" 
+                                             style="height: 350px; object-fit: cover; transition: transform 0.3s;">
+                                        <img src="{% static 'static-e/img/product-img/product-10.jpg' %}" 
+                                             class="card-img-top product-hover-img position-absolute top-0 start-0" 
+                                             alt="Jean Skinny" 
+                                             style="height: 350px; object-fit: cover; opacity: 0; transition: opacity 0.3s;">
+                                        <div class="product-overlay position-absolute w-100 h-100 d-flex align-items-center justify-content-center" 
+                                             style="top: 0; left: 0; background: rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.3s;">
+                                            <button class="btn btn-dark btn-sm px-4">Voir le produit</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body text-center p-3">
+                                        <h6 class="card-title mb-1 font-weight-normal">Jean Skinny Bleu</h6>
+                                        <p class="card-text text-muted small mb-2">Femme</p>
+                                        <p class="card-text font-weight-bold mb-0">75€</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Produit 6 -->
+                            <div class="col-md-4 mb-4">
+                                <div class="product-card h-100 border-0 shadow-sm">
+                                    <div class="product-img-wrapper position-relative overflow-hidden">
+                                        <img src="{% static 'static-e/img/product-img/product-11.jpg' %}" 
+                                             class="card-img-top product-main-img" 
+                                             alt="Veste Cuir" 
+                                             style="height: 350px; object-fit: cover; transition: transform 0.3s;">
+                                        <img src="{% static 'static-e/img/product-img/product-12.jpg' %}" 
+                                             class="card-img-top product-hover-img position-absolute top-0 start-0" 
+                                             alt="Veste Cuir" 
+                                             style="height: 350px; object-fit: cover; opacity: 0; transition: opacity 0.3s;">
+                                        <span class="badge bg-success position-absolute" style="top: 10px; left: 10px;">Nouveau</span>
+                                        <div class="product-overlay position-absolute w-100 h-100 d-flex align-items-center justify-content-center" 
+                                             style="top: 0; left: 0; background: rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.3s;">
+                                            <button class="btn btn-dark btn-sm px-4">Voir le produit</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body text-center p-3">
+                                        <h6 class="card-title mb-1 font-weight-normal">Veste en Cuir Noir</h6>
+                                        <p class="card-text text-muted small mb-2">Femme</p>
+                                        <p class="card-text font-weight-bold mb-0">120€</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Pagination -->
+                    <nav aria-label="navigation">
+                        <ul class="pagination justify-content-end mt-50">
+                            <li class="page-item"><a class="page-link" href="#"><i class="fa fa-angle-left"></i></a></li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item"><a class="page-link" href="#"><i class="fa fa-angle-right"></i></a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Shop Area End -->
+
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>
+            Facture
+            <small>Exemple de facture</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:index' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li class="active">Facture</li>
+        </ol>
+    </section>
+    <section class="content invoice">
+        <!-- title row -->
+        <div class="row">
+            <div class="col-xs-12">
+                <h2 class="page-header">
+                    <i class="fa fa-globe"></i> iRetailPro
+                    <small class="pull-right">Date: {{ facture.date|default:today|date:'d/m/Y' }}</small>
+                </h2>
+            </div>
+        </div>
+        <!-- info row -->
+        <div class="row invoice-info">
+            <div class="col-sm-4 invoice-col">
+                De
+                <address>
+                    <strong>iRetailPro</strong><br>
+                    123 Rue du Commerce<br>
+                    75000 Paris, France<br>
+                    Téléphone: 01 23 45 67 89<br>
+                    Email: contact@iretailpro.com
+                </address>
+            </div>
+            <div class="col-sm-4 invoice-col">
+                À
+                <address>
+                    <strong>{{ facture.client|default:'Client Démo' }}</strong><br>
+                    456 Avenue de la République<br>
+                    75000 Paris, France<br>
+                    Téléphone: 06 12 34 56 78<br>
+                    Email: client@exemple.com
+                </address>
+            </div>
+            <div class="col-sm-4 invoice-col">
+                <b>Facture #{{ facture.numero|default:'0001' }}</b><br>
+                <br>
+                <b>Date d'échéance:</b> {{ facture.date_echeance|default:today|date:'d/m/Y' }}<br>
+                <b>Commande:</b> {{ facture.commande.numero|default:'CMD-0001' }}
+            </div>
+        </div>
+        <!-- Table row -->
+        <div class="row">
+            <div class="col-xs-12 table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Qté</th>
+                            <th>Produit</th>
+                            <th>Référence</th>
+                            <th>Prix unitaire</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2</td>
+                            <td>Produit A</td>
+                            <td>REF-001</td>
+                            <td>50,00 €</td>
+                            <td>100,00 €</td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>Produit B</td>
+                            <td>REF-002</td>
+                            <td>80,00 €</td>
+                            <td>80,00 €</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Totals row -->
+        <div class="row">
+            <div class="col-xs-6">
+                <p class="lead">Méthode de paiement:</p>
+                <p>Carte bancaire</p>
+                <p class="text-muted well well-sm no-shadow" style="margin-top: 10px;">
+                    Merci pour votre confiance !
+                </p>
+            </div>
+            <div class="col-xs-6">
+                <p class="lead">Montant dû</p>
+                <div class="table-responsive">
+                    <table class="table">
+                        <tr>
+                            <th>Sous-total:</th>
+                            <td>180,00 €</td>
+                        </tr>
+                        <tr>
+                            <th>TVA (20%)</th>
+                            <td>36,00 €</td>
+                        </tr>
+                        <tr>
+                            <th>Total:</th>
+                            <td>216,00 €</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- Print button -->
+        <div class="row no-print">
+            <div class="col-xs-12">
+                <button class="btn btn-default" onclick="window.print();"><i class="fa fa-print"></i> Imprimer</button>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %} 

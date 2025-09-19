@@ -1,0 +1,285 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Stocks | iRetailPro{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Gestion des Stocks</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Accueil</a></li>
+                        <li class="breadcrumb-item active">Gestion Stocks</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <!-- Filtres -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Filtres</h3>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="categorie">Catégorie</label>
+                                <select class="form-control" id="categorie" name="categorie">
+                                    <option value="">Toutes les catégories</option>
+                                    <option value="1">Électronique</option>
+                                    <option value="2">Vêtements</option>
+                                    <option value="3">Livres</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="stock">Niveau de stock</label>
+                                <select class="form-control" id="stock" name="stock">
+                                    <option value="">Tous</option>
+                                    <option value="alerte">En alerte</option>
+                                    <option value="rupture">En rupture</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="recherche">Recherche</label>
+                                <input type="text" class="form-control" id="recherche" name="recherche" placeholder="Nom ou code produit">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search"></i> Filtrer
+                                    </button>
+                                    {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-secondary"> #}
+                                        <i class="fas fa-times"></i> Réinitialiser
+                                    {# </a> #}
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Liste des produits -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Produits en Stock</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Code</th>
+                                    <th>Stock Actuel</th>
+                                    <th>Stock Minimum</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for produit in produits %}
+                                <tr>
+                                    <td>{{ produit.nom }}</td>
+                                    <td>{{ produit.code }}</td>
+                                    <td>
+                                        <span class="badge badge-{% if produit.stock_actuel <= produit.stock_minimum %}danger{% elif produit.stock_actuel == 0 %}warning{% else %}success{% endif %}">
+                                            {{ produit.stock_actuel }}
+                                        </span>
+                                    </td>
+                                    <td>{{ produit.stock_minimum }}</td>
+                                    <td>
+                                        {% if produit.stock_actuel == 0 %}
+                                            <span class="badge badge-danger">Rupture</span>
+                                        {% elif produit.stock_actuel <= produit.stock_minimum %}
+                                            <span class="badge badge-warning">Alerte</span>
+                                        {% else %}
+                                            <span class="badge badge-success">OK</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalEntree{{ produit.id }}">
+                                            <i class="fas fa-plus"></i> Entrée
+                                        </button>
+                                        <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#modalAjustement{{ produit.id }}">
+                                            <i class="fas fa-edit"></i> Ajuster
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center">Aucun produit trouvé</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mouvements récents -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Mouvements Récents</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Produit</th>
+                                    <th>Type</th>
+                                    <th>Quantité</th>
+                                    <th>Utilisateur</th>
+                                    <th>Commentaire</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mouvement in mouvements %}
+                                <tr>
+                                    <td>{{ mouvement.date|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ mouvement.produit.nom }}</td>
+                                    <td>
+                                        <span class="badge badge-{% if mouvement.type == 'entree' %}success{% elif mouvement.type == 'sortie' %}danger{% else %}warning{% endif %}">
+                                            {{ mouvement.get_type_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ mouvement.quantite }}</td>
+                                    <td>{{ mouvement.utilisateur.username }}</td>
+                                    <td>{{ mouvement.commentaire|default:"-" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center">Aucun mouvement récent</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Modals pour les actions -->
+{% for produit in produits %}
+<!-- Modal Entrée Stock -->
+<div class="modal fade" id="modalEntree{{ produit.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="entree">
+                <input type="hidden" name="produit_id" value="{{ produit.id }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Entrée de Stock - {{ produit.nom }}</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="quantite{{ produit.id }}">Quantité à ajouter</label>
+                        <input type="number" class="form-control" id="quantite{{ produit.id }}" name="quantite" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="commentaire{{ produit.id }}">Commentaire</label>
+                        <textarea class="form-control" id="commentaire{{ produit.id }}" name="commentaire" rows="3" placeholder="Raison de l'entrée de stock..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Confirmer l'entrée</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajustement Stock -->
+<div class="modal fade" id="modalAjustement{{ produit.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="ajustement">
+                <input type="hidden" name="produit_id" value="{{ produit.id }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajustement de Stock - {{ produit.nom }}</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <strong>Stock actuel:</strong> {{ produit.stock_actuel }}<br>
+                        <strong>Stock minimum:</strong> {{ produit.stock_minimum }}
+                    </div>
+                    <div class="form-group">
+                        <label for="nouveau_stock{{ produit.id }}">Nouveau stock</label>
+                        <input type="number" class="form-control" id="nouveau_stock{{ produit.id }}" name="nouveau_stock" min="0" value="{{ produit.stock_actuel }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="commentaire_ajustement{{ produit.id }}">Commentaire</label>
+                        <textarea class="form-control" id="commentaire_ajustement{{ produit.id }}" name="commentaire" rows="3" placeholder="Raison de l'ajustement..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-warning">Confirmer l'ajustement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Initialiser DataTables si disponible
+    if ($.fn.DataTable) {
+        $('.table').DataTable({
+            "language": {
+                "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/French.json"
+            },
+            "pageLength": 25
+        });
+    }
+    
+    // Validation des formulaires
+    $('form').on('submit', function() {
+        var quantite = $(this).find('input[name="quantite"]').val();
+        var nouveau_stock = $(this).find('input[name="nouveau_stock"]').val();
+        
+        if (quantite && parseInt(quantite) <= 0) {
+            alert('La quantité doit être supérieure à 0');
+            return false;
+        }
+        
+        if (nouveau_stock && parseInt(nouveau_stock) < 0) {
+            alert('Le stock ne peut pas être négatif');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,194 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Gestion des Promotions
+            <small>Créer et gérer vos promotions et codes promo</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li class="active">Promotions</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <!-- Statistiques -->
+        <div class="row">
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-green">
+                    <div class="inner">
+                        <h3>{{ promotions_actives }}</h3>
+                        <p>Promotions Actives</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-yellow">
+                    <div class="inner">
+                        <h3>{{ promotions_planifiees }}</h3>
+                        <p>Promotions Planifiées</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-clock-o"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-red">
+                    <div class="inner">
+                        <h3>{{ promotions_terminees }}</h3>
+                        <p>Promotions Terminées</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-times-circle"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-aqua">
+                    <div class="inner">
+                        <h3>{{ promotions.count }}</h3>
+                        <p>Total Promotions</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-tags"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box">
+                    <div class="box-header">
+                        <h3 class="box-title">Actions</h3>
+                    </div>
+                    <div class="box-body">
+                        <a href="{% url 'core:promotion_create' %}" class="btn btn-primary">
+                            <i class="fa fa-plus"></i> Créer une Promotion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des promotions -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box">
+                    <div class="box-header">
+                        <h3 class="box-title">Liste des Promotions</h3>
+                    </div>
+                    <div class="box-body table-responsive">
+                        {% if promotions %}
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Type</th>
+                                    <th>Valeur</th>
+                                    <th>Code Promo</th>
+                                    <th>Période</th>
+                                    <th>Statut</th>
+                                    <th>Utilisations</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for promotion in promotions %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ promotion.nom }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ promotion.description|truncatechars:50 }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="label label-info">{{ promotion.get_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if promotion.type == 'pourcentage' %}
+                                            {{ promotion.valeur }}%
+                                        {% elif promotion.type == 'montant_fixe' %}
+                                            {{ promotion.valeur|floatformat:0 }} FCFA
+                                        {% else %}
+                                            {{ promotion.get_type_display }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if promotion.code_promo %}
+                                            <code>{{ promotion.code_promo }}</code>
+                                        {% else %}
+                                            <span class="text-muted">Aucun</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>
+                                            Du {{ promotion.date_debut|date:"d/m/Y H:i" }}<br>
+                                            Au {{ promotion.date_fin|date:"d/m/Y H:i" }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {% if promotion.statut == 'active' %}
+                                            <span class="label label-success">Active</span>
+                                        {% elif promotion.statut == 'planifiee' %}
+                                            <span class="label label-warning">Planifiée</span>
+                                        {% elif promotion.statut == 'inactive' %}
+                                            <span class="label label-default">Inactive</span>
+                                        {% else %}
+                                            <span class="label label-danger">Terminée</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ promotion.nombre_utilisations }}
+                                        {% if promotion.nombre_utilisations_max %}
+                                            / {{ promotion.nombre_utilisations_max }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{% url 'core:promotion_edit' promotion.id %}" 
+                                               class="btn btn-sm btn-primary" title="Modifier">
+                                                <i class="fa fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'core:promotion_toggle_status' promotion.id %}" 
+                                               class="btn btn-sm {% if promotion.statut == 'active' %}btn-warning{% else %}btn-success{% endif %}" 
+                                               title="{% if promotion.statut == 'active' %}Désactiver{% else %}Activer{% endif %}">
+                                                <i class="fa {% if promotion.statut == 'active' %}fa-pause{% else %}fa-play{% endif %}"></i>
+                                            </a>
+                                            <a href="{% url 'core:promotion_delete' promotion.id %}" 
+                                               class="btn btn-sm btn-danger" 
+                                               title="Supprimer"
+                                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette promotion ?')">
+                                                <i class="fa fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <div class="text-center">
+                            <p class="text-muted">Aucune promotion créée</p>
+                            <a href="{% url 'core:promotion_create' %}" class="btn btn-primary">
+                                <i class="fa fa-plus"></i> Créer votre première promotion
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %}

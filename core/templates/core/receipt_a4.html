@@ -1,0 +1,220 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invoice - {{ facture.numero }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            font-size: 10pt;
+        }
+        .container {
+            width: 210mm; /* A4 width */
+            min-height: 297mm; /* A4 height */
+            padding: 20mm;
+            margin: 0 auto;
+            border: 1px solid #eee;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            box-sizing: border-box;
+        }
+        .header {
+            text-align: right;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 24pt;
+            margin: 0;
+            color: #333;
+        }
+        .header p {
+            font-size: 9pt;
+            margin: 2px 0;
+            color: #666;
+        }
+        .addresses {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .address-block {
+            width: 48%;
+        }
+        .address-block h4 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 10pt;
+            color: #555;
+        }
+        .address-block p {
+            margin: 2px 0;
+            font-size: 9pt;
+            color: #666;
+        }
+        .terms-due {
+            margin-bottom: 30px;
+            font-size: 9pt;
+        }
+        .terms-due p {
+            margin: 2px 0;
+        }
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .invoice-table th, .invoice-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            font-size: 9pt;
+        }
+        .invoice-table th {
+            background-color: #f2f2f2;
+        }
+        .invoice-table td.amount {
+            text-align: right;
+        }
+        .totals-section {
+            width: 300px;
+            float: right;
+            border: 1px solid #ddd;
+            border-top: none;
+            margin-bottom: 30px;
+        }
+        .totals-section table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .totals-section th, .totals-section td {
+            padding: 8px;
+            text-align: right;
+            font-size: 9pt;
+        }
+        .totals-section th {
+            text-align: left;
+            background-color: #f2f2f2;
+        }
+        .balance-due {
+            background-color: #eee;
+            font-weight: bold;
+            font-size: 11pt;
+        }
+        .notes-section {
+            clear: both;
+            margin-top: 20px;
+        }
+        .notes-section h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 10pt;
+            color: #555;
+        }
+        .notes-section .notes-box {
+            border: 1px solid #ddd;
+            padding: 10px;
+            min-height: 80px;
+            font-size: 9pt;
+            color: #666;
+        }
+        .footer-button {
+            text-align: right;
+            margin-top: 30px;
+        }
+        .footer-button a {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #f86f4a;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 10pt;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Invoice</h1>
+            <p>DATE: {{ facture.date|date:'M d, Y' }}</p>
+            <p>INVOICE {{ facture.numero }}</p>
+        </div>
+
+        <div class="addresses">
+            <div class="address-block">
+                <h4>FROM:</h4>
+                <p>Company Name</p>
+                <p>Company Email Address</p>
+                <p>Address 1</p>
+                <p>Address 2</p>
+            </div>
+            <div class="address-block">
+                <h4>TO:</h4>
+                <p>{{ facture.client }}</p>
+                <p>Client Email Address</p>
+                <p>Client Address 1</p>
+                <p>Client Address 2</p>
+            </div>
+        </div>
+
+        <div class="terms-due">
+            <p>TERMS: Terms</p>
+            <p>DUE: {{ facture.date_echeance|date:'M d, Y' }}</p>
+        </div>
+
+        <table class="invoice-table">
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Item Description</th>
+                    <th style="width: 15%;">Quantity</th>
+                    <th style="width: 15%;">Price</th>
+                    <th style="width: 20%;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in facture.lignes %}
+                <tr>
+                    <td>{{ ligne.produit }}</td>
+                    <td>{{ ligne.quantite }}</td>
+                    <td>{{ ligne.prix_unitaire|floatformat:2 }} €</td>
+                    <td class="amount">{{ ligne.total_ligne|default:ligne.prix_unitaire|floatformat:2 }} €</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No items.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="totals-section">
+            <table>
+                <tr>
+                    <th>Subtotal</th>
+                    <td>{{ facture.sous_total|floatformat:2 }} €</td>
+                </tr>
+                <tr>
+                    <th>Tax</th>
+                    <td>{{ facture.tva|floatformat:2 }} €</td>
+                </tr>
+                <tr class="balance-due">
+                    <th>BALANCE DUE</th>
+                    <td>{{ facture.total|floatformat:2 }} €</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="notes-section">
+            <h4>Notes</h4>
+            <div class="notes-box">
+                Enter notes and other special considerations here
+            </div>
+        </div>
+
+        <div class="footer-button">
+            <a href="#">ONLINE INVOICE GENERATOR</a>
+        </div>
+    </div>
+</body>
+</html> 

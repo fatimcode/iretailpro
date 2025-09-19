@@ -1,0 +1,97 @@
+{% load static %}
+<!-- sidebar: style can be found in sidebar.less -->
+<aside class="left-side sidebar-offcanvas">
+    <!-- sidebar: style can be found in sidebar.less -->
+    <section class="sidebar">
+        <!-- Sidebar user panel -->
+        <div class="user-panel">
+            <div class="pull-left image">
+                <img src="{% static 'img/avatar3.png' %}" class="img-circle" alt="User Image" />
+            </div>
+            <div class="pull-left info">
+                <p>Bonjour, {{ user.get_full_name|default:user.username }}</p>
+
+                <a href="#"><i class="fa fa-circle text-success"></i> En ligne</a>
+            </div>
+        </div>
+        <!-- search form -->
+        <form action="#" method="get" class="sidebar-form">
+            <div class="input-group">
+                <input type="text" name="q" class="form-control" placeholder="Rechercher..."/>
+                <span class="input-group-btn">
+                    <button type='submit' name='seach' id='search-btn' class="btn btn-flat"><i class="fa fa-search"></i></button>
+                </span>
+            </div>
+        </form>
+        <!-- /.search form -->
+        <!-- sidebar menu: : style can be found in sidebar.less -->
+        <ul class="sidebar-menu">
+            <li class="active">
+                <a href="{% url 'core:dashboard' %}">
+                    <i class="fa fa-dashboard"></i> <span>Tableau de bord</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'core:karl_shop' %}" target="_blank">
+                    <i class="fa fa-store"></i> <span>Boutique Homme</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'core:clients_list' %}">
+                    <i class="fa fa-users"></i> <span>Clients</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'core:products_management' %}">
+                    <i class="fa fa-boxes"></i> <span>Produits</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'core:commandes_list' %}">
+                    <i class="fa fa-shopping-cart"></i> <span>Commandes</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'core:sales_pos' %}">
+                    <i class="fa fa-cash-register"></i> <span>Point de Vente (POS)</span>
+                </a>
+            </li>
+            {# <a href="{% url 'core:stock_mouvements' %}"> #}
+            <li>
+                <a href="{% url 'core:gestion_ventes' %}">
+                    <i class="fa fa-chart-line"></i> <span>Gestion des ventes</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'core:gestion_produits' %}">
+                    <i class="fa fa-boxes"></i> <span>Gestion des produits</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'core:gestion_utilisateurs' %}">
+                    <i class="fa fa-user-friends"></i> <span>Gestion des utilisateurs</span>
+                </a>
+            </li>
+            <li class="treeview">
+                <a href="#">
+                    <i class="fa fa-bell"></i> <span>Notifications</span>
+                    <i class="fa fa-angle-left pull-right"></i>
+                </a>
+                <ul class="treeview-menu">
+                    <li><a href="{% url 'core:notifications' %}"><i class="fa fa-angle-double-right"></i> Voir les notifications</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="{% url 'core:rapports' %}">
+                    <i class="fa fa-chart-pie"></i> <span>Rapports & analyses</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'core:returns' %}">
+                    <i class="fa fa-undo"></i> <span>Retours</span>
+                </a>
+            </li>
+        </ul>
+    </section>
+    <!-- /.sidebar -->
+</aside>

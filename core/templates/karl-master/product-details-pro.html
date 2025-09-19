@@ -1,0 +1,321 @@
+{% extends 'karl-master/base.html' %}
+{% load static %}
+
+{% block title %}{{ produit.nom }} | iRetailPro{% endblock %}
+{% block meta_description %}{{ produit.nom }} - {{ produit.description|truncatewords:20 }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .breadcrumb {
+        background: var(--light-color);
+        border-radius: 10px;
+        padding: 1rem;
+        margin: 2rem 0;
+    }
+
+    .breadcrumb-item a {
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+
+    .product-section {
+        padding: 3rem 0;
+    }
+
+    .product-image-container {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-image:hover {
+        transform: scale(1.05);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: var(--success-color);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .product-info {
+        padding: 2rem 0;
+    }
+
+    .product-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin-bottom: 1rem;
+    }
+
+    .product-price {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .product-description {
+        font-size: 1.1rem;
+        color: var(--secondary-color);
+        line-height: 1.8;
+        margin-bottom: 2rem;
+    }
+
+    .product-meta {
+        background: var(--light-color);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .meta-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .meta-item:last-child {
+        border-bottom: none;
+    }
+
+    .meta-label {
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    .meta-value {
+        color: var(--secondary-color);
+    }
+
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .quantity-input {
+        width: 80px;
+        text-align: center;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.75rem;
+        font-weight: 600;
+    }
+
+    .quantity-btn {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .quantity-btn:hover {
+        background: #1d4ed8;
+        transform: scale(1.1);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .stock-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .stock-available {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success-color);
+    }
+
+    .stock-low {
+        background: rgba(245, 158, 11, 0.1);
+        color: var(--warning-color);
+    }
+
+    .stock-out {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger-color);
+    }
+
+    @media (max-width: 768px) {
+        .product-title {
+            font-size: 2rem;
+        }
+        
+        .product-price {
+            font-size: 1.5rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <div class="container">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'core:karl_index' %}">
+                    <i class="fas fa-home me-1"></i>Accueil
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'core:karl_shop' %}">Boutique</a>
+            </li>
+            <li class="breadcrumb-item active">{{ produit.nom }}</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Product Details -->
+<section class="product-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="product-image-container">
+                    {% if produit.image_name %}
+                    <img src="{% static 'static-e/img/product-img/' %}{{ produit.image_name }}" 
+                         alt="{{ produit.nom }}" 
+                         class="product-image"
+                         onerror="this.src='/static/static-e/img/product-img/product-1.jpg'">
+                    {% else %}
+                    <img src="{% static 'static-e/img/product-img/product-1.jpg' %}" 
+                         alt="{{ produit.nom }}" 
+                         class="product-image">
+                    {% endif %}
+                    <div class="product-badge">
+                        <i class="fas fa-star me-1"></i>Premium
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="product-info">
+                    <h1 class="product-title">{{ produit.nom }}</h1>
+                    
+                    <div class="product-price">
+                        {{ produit.prix|floatformat:0 }} FCFA
+                    </div>
+                    
+                    <p class="product-description">
+                        {{ produit.description|default:"Description du produit non disponible." }}
+                    </p>
+                    
+                    <div class="product-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="fas fa-tag me-2"></i>Référence
+                            </span>
+                            <span class="meta-value">{{ produit.reference|default:"REF-001" }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="fas fa-boxes me-2"></i>Stock
+                            </span>
+                            <span class="meta-value">
+                                <span class="stock-status stock-available">
+                                    <i class="fas fa-check-circle"></i>
+                                    En stock (50)
+                                </span>
+                            </span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="fas fa-truck me-2"></i>Livraison
+                            </span>
+                            <span class="meta-value">Gratuite dès 25 000 FCFA</span>
+                        </div>
+                    </div>
+                    
+                    <div class="quantity-selector">
+                        <label for="quantity" class="form-label fw-bold">Quantité:</label>
+                        <button type="button" class="quantity-btn" onclick="decreaseQuantity()">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" id="quantity" class="quantity-input" value="1" min="1" max="50">
+                        <button type="button" class="quantity-btn" onclick="increaseQuantity()">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary w-100 mb-2" onclick="addToCart({{ produit.id }})">
+                            <i class="fas fa-shopping-cart me-2"></i>
+                            Ajouter au panier
+                        </button>
+                        <button class="btn btn-outline-secondary w-100 mb-2">
+                            <i class="fas fa-heart me-2"></i>
+                            Favoris
+                        </button>
+                        {% if user.is_authenticated and user.role == 'admin' %}
+                        <a href="{% url 'core:produit_edit' produit.id %}" class="btn btn-warning w-100 mb-2" target="_blank">
+                            <i class="fas fa-edit me-2"></i>
+                            Modifier dans l'Admin
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function increaseQuantity() {
+        const input = document.getElementById('quantity');
+        const max = parseInt(input.getAttribute('max'));
+        const current = parseInt(input.value);
+        if (current < max) {
+            input.value = current + 1;
+        }
+    }
+
+    function decreaseQuantity() {
+        const input = document.getElementById('quantity');
+        const current = parseInt(input.value);
+        if (current > 1) {
+            input.value = current - 1;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Détail du Produit
+            <small>{{ produit.nom }}</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li><a href="{% url 'core:produits_management' %}">Produits</a></li>
+            <li class="active">{{ produit.nom }}</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Informations du Produit</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                {% if produit.image %}
+                                    <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" 
+                                         class="img-responsive" style="max-width: 100%; border-radius: 5px;">
+                                {% else %}
+                                    <div class="no-image" style="height: 200px; background: #f4f4f4; display: flex; align-items: center; justify-content: center; border-radius: 5px;">
+                                        <i class="fa fa-image fa-3x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <th width="30%">Code Produit</th>
+                                        <td><span class="label label-info">{{ produit.code }}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <td><strong>{{ produit.nom }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Description</th>
+                                        <td>{{ produit.description|default:"Aucune description" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Prix HT</th>
+                                        <td>{{ produit.prix_ht }} FCFA</td>
+                                    </tr>
+                                    <tr>
+                                        <th>TVA</th>
+                                        <td>{{ produit.tva }}%</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Prix TTC</th>
+                                        <td><strong>{{ produit.prix_ttc }} FCFA</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Stock Actuel</th>
+                                        <td>
+                                            {% if produit.stock_actuel <= 5 %}
+                                                <span class="label label-danger">{{ produit.stock_actuel }}</span>
+                                            {% elif produit.stock_actuel <= 10 %}
+                                                <span class="label label-warning">{{ produit.stock_actuel }}</span>
+                                            {% else %}
+                                                <span class="label label-success">{{ produit.stock_actuel }}</span>
+                                            {% endif %}
+                                            {{ produit.get_unite_display }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Statut</th>
+                                        <td>
+                                            {% if produit.actif %}
+                                                <span class="label label-success">Actif</span>
+                                            {% else %}
+                                                <span class="label label-danger">Inactif</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Date de Création</th>
+                                        <td>{{ produit.date_creation|date:"d/m/Y H:i" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Dernière Modification</th>
+                                        <td>{{ produit.date_modification|date:"d/m/Y H:i" }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistiques de vente -->
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Statistiques de Vente</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-box bg-green">
+                                    <span class="info-box-icon"><i class="fa fa-shopping-cart"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Total Vendu</span>
+                                        <span class="info-box-number">{{ ventes_total }}</span>
+                                        <span class="progress-description">Unités vendues</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box bg-blue">
+                                    <span class="info-box-icon"><i class="fa fa-money"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Chiffre d'Affaires</span>
+                                        <span class="info-box-number">{{ ca_total|floatformat:0 }}</span>
+                                        <span class="progress-description">FCFA générés</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Actions -->
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Actions</h3>
+                    </div>
+                    <div class="box-body">
+                        <a href="{% url 'core:produit_edit' produit.pk %}" class="btn btn-primary btn-block">
+                            <i class="fa fa-edit"></i> Modifier le Produit
+                        </a>
+                        <a href="{% url 'core:produit_toggle_status' produit.pk %}" 
+                           class="btn {% if produit.actif %}btn-warning{% else %}btn-success{% endif %} btn-block">
+                            <i class="fa {% if produit.actif %}fa-pause{% else %}fa-play{% endif %}"></i> 
+                            {% if produit.actif %}Désactiver{% else %}Activer{% endif %}
+                        </a>
+                        <hr>
+                        <a href="{% url 'core:produit_delete' produit.pk %}" 
+                           class="btn btn-danger btn-block"
+                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')">
+                            <i class="fa fa-trash"></i> Supprimer
+                        </a>
+                        <hr>
+                        <a href="{% url 'core:produits_management' %}" class="btn btn-default btn-block">
+                            <i class="fa fa-arrow-left"></i> Retour à la Liste
+                        </a>
+                    </div>
+                </div>
+
+                <!-- QR Code -->
+                {% if produit.qr_code %}
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">QR Code</h3>
+                    </div>
+                    <div class="box-body text-center">
+                        <img src="{{ produit.qr_code.url }}" alt="QR Code {{ produit.nom }}" 
+                             style="max-width: 150px; height: auto;">
+                        <p class="help-block">Scannez pour voir les informations du produit</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Aperçu E-commerce -->
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Aperçu E-commerce</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="product-preview" style="border: 1px solid #ddd; border-radius: 5px; overflow: hidden;">
+                            <div class="preview-image">
+                                {% if produit.image %}
+                                    <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" 
+                                         style="width: 100%; height: 150px; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 100%; height: 150px; background: #f4f4f4; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fa fa-image fa-2x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="preview-content" style="padding: 15px;">
+                                <h5>{{ produit.nom }}</h5>
+                                <p class="text-muted" style="font-size: 12px;">
+                                    {{ produit.description|truncatechars:50|default:"Aucune description" }}
+                                </p>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 16px; font-weight: bold; color: #3c8dbc;">
+                                        {{ produit.prix_ttc }} FCFA
+                                    </span>
+                                    <span style="font-size: 11px; color: #666;">
+                                        Stock: {{ produit.stock_actuel }}
+                                    </span>
+                                </div>
+                                <button class="btn btn-primary btn-sm" style="margin-top: 10px;" disabled>
+                                    <i class="fa fa-shopping-cart"></i> Ajouter au panier
+                                </button>
+                            </div>
+                        </div>
+                        <p class="help-block" style="margin-top: 10px;">
+                            <i class="fa fa-info-circle"></i> 
+                            Aperçu de l'affichage sur le site e-commerce
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %}

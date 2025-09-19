@@ -1,0 +1,182 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Utilisateurs | iRetailPro{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Gestion des Utilisateurs</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Accueil</a></li>
+                        <li class="breadcrumb-item active">Gestion Utilisateurs</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <!-- Filtres -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Filtres</h3>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="role">Rôle</label>
+                                <select class="form-control" id="role" name="role">
+                                    <option value="">Tous les rôles</option>
+                                    {% for role_value, role_label in roles %}
+                                    <option value="{{ role_value }}">{{ role_label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="statut">Statut</label>
+                                <select class="form-control" id="statut" name="statut">
+                                    <option value="">Tous</option>
+                                    <option value="actif">Actif</option>
+                                    <option value="inactif">Inactif</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="recherche">Recherche</label>
+                                <input type="text" class="form-control" id="recherche" name="recherche" placeholder="Nom, email ou username">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search"></i> Filtrer
+                                    </button>
+                                    <a href="{% url 'core:gestion_utilisateurs' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Réinitialiser
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Liste des utilisateurs -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Utilisateurs</h3>
+                    <div class="card-tools">
+                        <a href="{% url 'core:user_add' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Nouvel Utilisateur
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Avatar</th>
+                                    <th>Nom d'utilisateur</th>
+                                    <th>Nom complet</th>
+                                    <th>Email</th>
+                                    <th>Rôle</th>
+                                    <th>Statut</th>
+                                    <th>Dernière connexion</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for utilisateur in utilisateurs %}
+                                <tr>
+                                    <td>
+                                        <div style="width: 40px; height: 40px; background-color: #f4f4f4; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-user text-muted"></i>
+                                        </div>
+                                    </td>
+                                    <td>{{ utilisateur.username }}</td>
+                                    <td>{{ utilisateur.first_name }} {{ utilisateur.last_name }}</td>
+                                    <td>{{ utilisateur.email }}</td>
+                                    <td>
+                                        <span class="badge badge-{% if utilisateur.role == 'admin' %}danger{% elif utilisateur.role == 'vendeur' %}warning{% else %}info{% endif %}">
+                                            {{ utilisateur.get_role_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if utilisateur.is_active %}
+                                            <span class="badge badge-success">Actif</span>
+                                        {% else %}
+                                            <span class="badge badge-secondary">Inactif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ utilisateur.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:user_detail' pk=utilisateur.id %}" class="btn btn-info btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'core:user_edit' pk=utilisateur.id %}" class="btn btn-warning btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" style="display: inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="toggle_active">
+                                            <input type="hidden" name="utilisateur_id" value="{{ utilisateur.id }}">
+                                            <button type="submit" class="btn btn-{% if utilisateur.is_active %}warning{% else %}success{% endif %} btn-sm">
+                                                <i class="fas fa-{% if utilisateur.is_active %}pause{% else %}play{% endif %}"></i>
+                                            </button>
+                                        </form>
+                                        {% if utilisateur != request.user %}
+                                        <form method="post" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="utilisateur_id" value="{{ utilisateur.id }}">
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center">Aucun utilisateur trouvé</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Initialiser DataTables si disponible
+    if ($.fn.DataTable) {
+        $('.table').DataTable({
+            "language": {
+                "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/French.json"
+            },
+            "pageLength": 25
+        });
+    }
+});
+</script>
+{% endblock %} 

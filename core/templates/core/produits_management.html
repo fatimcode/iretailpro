@@ -1,0 +1,282 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Gestion des Produits
+            <small>Administration du catalogue e-commerce</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li class="active">Produits</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <!-- Statistiques -->
+        <div class="row">
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-aqua">
+                    <div class="inner">
+                        <h3>{{ total_produits }}</h3>
+                        <p>Total Produits</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-cube"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-green">
+                    <div class="inner">
+                        <h3>{{ produits_actifs }}</h3>
+                        <p>Produits Actifs</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-yellow">
+                    <div class="inner">
+                        <h3>{{ stock_faible }}</h3>
+                        <p>Stock Faible</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-red">
+                    <div class="inner">
+                        <h3>{{ produits_inactifs }}</h3>
+                        <p>Produits Inactifs</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-times-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box">
+                    <div class="box-header">
+                        <h3 class="box-title">Actions</h3>
+                    </div>
+                    <div class="box-body">
+                        <a href="{% url 'core:produit_add' %}" class="btn btn-primary">
+                            <i class="fa fa-plus"></i> Ajouter un Produit
+                        </a>
+                        <a href="{% url 'core:categories_list' %}" class="btn btn-info">
+                            <i class="fa fa-tags"></i> Gérer les Catégories
+                        </a>
+                        <button class="btn btn-success" onclick="syncWithEcommerce()">
+                            <i class="fa fa-refresh"></i> Synchroniser E-commerce
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtres et recherche -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Filtres</h3>
+                    </div>
+                    <div class="box-body">
+                        <form method="get" class="form-inline">
+                            <div class="form-group">
+                                <input type="text" name="search" class="form-control" placeholder="Rechercher un produit..." 
+                                       value="{{ request.GET.search }}">
+                            </div>
+                            <div class="form-group">
+                                <select name="statut" class="form-control">
+                                    <option value="">Tous les statuts</option>
+                                    <option value="actif" {% if request.GET.statut == 'actif' %}selected{% endif %}>Actifs</option>
+                                    <option value="inactif" {% if request.GET.statut == 'inactif' %}selected{% endif %}>Inactifs</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <select name="stock" class="form-control">
+                                    <option value="">Tous les stocks</option>
+                                    <option value="faible" {% if request.GET.stock == 'faible' %}selected{% endif %}>Stock faible</option>
+                                    <option value="rupture" {% if request.GET.stock == 'rupture' %}selected{% endif %}>Rupture</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-search"></i> Filtrer
+                            </button>
+                            <a href="{% url 'core:produits_management' %}" class="btn btn-default">
+                                <i class="fa fa-times"></i> Reset
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des produits -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box">
+                    <div class="box-header">
+                        <h3 class="box-title">Liste des Produits</h3>
+                        <div class="box-tools">
+                            <div class="input-group" style="width: 150px;">
+                                <input type="text" name="table_search" class="form-control input-sm pull-right" placeholder="Recherche...">
+                                <div class="input-group-btn">
+                                    <button class="btn btn-sm btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="box-body table-responsive no-padding">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Code</th>
+                                    <th>Nom</th>
+                                    <th>Prix HT</th>
+                                    <th>Prix TTC</th>
+                                    <th>Stock</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for produit in produits %}
+                                <tr>
+                                    <td>
+                                        {% if produit.image %}
+                                            <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" 
+                                                 style="width: 50px; height: 50px; object-fit: cover;" class="img-circle">
+                                        {% else %}
+                                            <div style="width: 50px; height: 50px; background: #f4f4f4; display: flex; align-items: center; justify-content: center;" class="img-circle">
+                                                <i class="fa fa-image text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="label label-info">{{ produit.code }}</span></td>
+                                    <td>
+                                        <strong>{{ produit.nom }}</strong>
+                                        {% if produit.description %}
+                                        <br><small class="text-muted">{{ produit.description|truncatechars:50 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ produit.prix_ht }} FCFA</td>
+                                    <td><strong>{{ produit.prix_ttc }} FCFA</strong></td>
+                                    <td>
+                                        {% if produit.stock_actuel <= 5 %}
+                                            <span class="label label-danger">{{ produit.stock_actuel }}</span>
+                                        {% elif produit.stock_actuel <= 10 %}
+                                            <span class="label label-warning">{{ produit.stock_actuel }}</span>
+                                        {% else %}
+                                            <span class="label label-success">{{ produit.stock_actuel }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if produit.actif %}
+                                            <span class="label label-success">Actif</span>
+                                        {% else %}
+                                            <span class="label label-danger">Inactif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{% url 'core:produit_detail' produit.pk %}" class="btn btn-xs btn-info" title="Voir">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'core:produit_edit' produit.pk %}" class="btn btn-xs btn-primary" title="Modifier">
+                                                <i class="fa fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'core:produit_toggle_status' produit.pk %}" 
+                                               class="btn btn-xs {% if produit.actif %}btn-warning{% else %}btn-success{% endif %}" 
+                                               title="{% if produit.actif %}Désactiver{% else %}Activer{% endif %}">
+                                                <i class="fa {% if produit.actif %}fa-pause{% else %}fa-play{% endif %}"></i>
+                                            </a>
+                                            <a href="{% url 'core:produit_delete' produit.pk %}" 
+                                               class="btn btn-xs btn-danger" title="Supprimer"
+                                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')">
+                                                <i class="fa fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">
+                                        <i class="fa fa-inbox fa-3x"></i>
+                                        <p>Aucun produit trouvé</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if produits.has_other_pages %}
+                    <div class="box-footer clearfix">
+                        <ul class="pagination pagination-sm no-margin pull-right">
+                            {% if produits.has_previous %}
+                                <li><a href="?page={{ produits.previous_page_number }}">&laquo;</a></li>
+                            {% endif %}
+                            
+                            {% for num in produits.paginator.page_range %}
+                                {% if produits.number == num %}
+                                    <li class="active"><a href="#">{{ num }}</a></li>
+                                {% else %}
+                                    <li><a href="?page={{ num }}">{{ num }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if produits.has_next %}
+                                <li><a href="?page={{ produits.next_page_number }}">&raquo;</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+
+<script>
+function syncWithEcommerce() {
+    if (confirm('Synchroniser les données avec le site e-commerce ?')) {
+        fetch('{% url "core:sync_ecommerce" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Synchronisation réussie !');
+                location.reload();
+            } else {
+                alert('Erreur lors de la synchronisation : ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la synchronisation');
+        });
+    }
+}
+</script>
+{% endblock %}

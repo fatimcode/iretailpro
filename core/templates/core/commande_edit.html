@@ -1,0 +1,336 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Modifier la Commande #{{ pk }}</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:commandes_list' %}">Commandes</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:commande_detail' pk=pk %}">Détails</a></li>
+                        <li class="breadcrumb-item active">Modifier</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Modifier la Commande</h3>
+                        </div>
+                        <div class="card-body">
+                            <form method="post">
+                                {% csrf_token %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="client">Client</label>
+                                            <select class="form-control" id="client" name="client" required>
+                                                <option value="">Sélectionner un client</option>
+                                                <option value="1" selected>Client Exemple</option>
+                                                <option value="2">Autre Client</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="date_commande">Date de Commande</label>
+                                            <input type="date" class="form-control" id="date_commande" name="date_commande" value="2024-01-15" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="statut">Statut</label>
+                                            <select class="form-control" id="statut" name="statut" required>
+                                                <option value="en_attente">En attente</option>
+                                                <option value="en_cours">En cours</option>
+                                                <option value="livree" selected>Livrée</option>
+                                                <option value="annulee">Annulée</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="mode_paiement">Mode de Paiement</label>
+                                            <select class="form-control" id="mode_paiement" name="mode_paiement">
+                                                <option value="especes">Espèces</option>
+                                                <option value="carte" selected>Carte bancaire</option>
+                                                <option value="cheque">Chèque</option>
+                                                <option value="virement">Virement</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="notes">Notes</label>
+                                    <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Notes additionnelles...">Livraison à domicile</textarea>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title">Produits</h4>
+                                        <div class="card-tools">
+                                            <button type="button" class="btn btn-primary btn-sm" onclick="ajouterProduit()">
+                                                <i class="fas fa-plus"></i> Ajouter Produit
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="produits-container">
+                                            <div class="row produit-ligne">
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label>Produit</label>
+                                                        <select class="form-control produit-select" name="produits[]" required>
+                                                            <option value="">Sélectionner un produit</option>
+                                                            <option value="1" selected>Produit 1 - 25.00 €</option>
+                                                            <option value="2">Produit 2 - 15.50 €</option>
+                                                            <option value="3">Produit 3 - 50.00 €</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label>Quantité</label>
+                                                        <input type="number" class="form-control quantite-input" name="quantites[]" value="2" min="1" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label>Prix unitaire</label>
+                                                        <input type="number" class="form-control prix-input" name="prix[]" value="25.00" step="0.01" readonly>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label>Total</label>
+                                                        <input type="number" class="form-control total-ligne" name="totaux[]" value="50.00" step="0.01" readonly>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label>&nbsp;</label>
+                                                        <button type="button" class="btn btn-danger btn-block" onclick="supprimerProduit(this)">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row produit-ligne">
+                                                <div class="col-md-4">
+                                                    <div class="form-group">
+                                                        <label>Produit</label>
+                                                        <select class="form-control produit-select" name="produits[]" required>
+                                                            <option value="">Sélectionner un produit</option>
+                                                            <option value="1">Produit 1 - 25.00 €</option>
+                                                            <option value="2">Produit 2 - 15.50 €</option>
+                                                            <option value="3" selected>Produit 3 - 50.00 €</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label>Quantité</label>
+                                                        <input type="number" class="form-control quantite-input" name="quantites[]" value="2" min="1" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label>Prix unitaire</label>
+                                                        <input type="number" class="form-control prix-input" name="prix[]" value="50.00" step="0.01" readonly>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label>Total</label>
+                                                        <input type="number" class="form-control total-ligne" name="totaux[]" value="100.00" step="0.01" readonly>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group">
+                                                        <label>&nbsp;</label>
+                                                        <button type="button" class="btn btn-danger btn-block" onclick="supprimerProduit(this)">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 offset-md-6">
+                                        <div class="form-group">
+                                            <label for="total_commande">Total de la Commande</label>
+                                            <input type="number" class="form-control" id="total_commande" name="total_commande" value="150.00" step="0.01" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Enregistrer les Modifications
+                                    </button>
+                                    <a href="{% url 'core:commande_detail' pk=pk %}" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Annuler
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Informations</h3>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Modifications:</strong></p>
+                            <ul>
+                                <li>Vous pouvez modifier tous les détails de la commande</li>
+                                <li>Les produits peuvent être ajoutés ou supprimés</li>
+                                <li>Le statut peut être mis à jour</li>
+                                <li>Les notes peuvent être modifiées</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let produits = {
+    1: { nom: 'Produit 1', prix: 25.00 },
+    2: { nom: 'Produit 2', prix: 15.50 },
+    3: { nom: 'Produit 3', prix: 50.00 }
+};
+
+function ajouterProduit() {
+    const container = document.getElementById('produits-container');
+    const newRow = document.createElement('div');
+    newRow.className = 'row produit-ligne';
+    newRow.innerHTML = `
+        <div class="col-md-4">
+            <div class="form-group">
+                <label>Produit</label>
+                <select class="form-control produit-select" name="produits[]" required>
+                    <option value="">Sélectionner un produit</option>
+                    <option value="1">Produit 1 - 25.00 €</option>
+                    <option value="2">Produit 2 - 15.50 €</option>
+                    <option value="3">Produit 3 - 50.00 €</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label>Quantité</label>
+                <input type="number" class="form-control quantite-input" name="quantites[]" value="1" min="1" required>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label>Prix unitaire</label>
+                <input type="number" class="form-control prix-input" name="prix[]" step="0.01" readonly>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label>Total</label>
+                <input type="number" class="form-control total-ligne" name="totaux[]" step="0.01" readonly>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button type="button" class="btn btn-danger btn-block" onclick="supprimerProduit(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    container.appendChild(newRow);
+    
+    // Ajouter les event listeners
+    const select = newRow.querySelector('.produit-select');
+    const quantite = newRow.querySelector('.quantite-input');
+    select.addEventListener('change', calculerTotalLigne);
+    quantite.addEventListener('input', calculerTotalLigne);
+}
+
+function supprimerProduit(button) {
+    const ligne = button.closest('.produit-ligne');
+    ligne.remove();
+    calculerTotalCommande();
+}
+
+function calculerTotalLigne() {
+    const ligne = this.closest('.produit-ligne');
+    const select = ligne.querySelector('.produit-select');
+    const quantite = ligne.querySelector('.quantite-input');
+    const prixInput = ligne.querySelector('.prix-input');
+    const totalInput = ligne.querySelector('.total-ligne');
+    
+    if (select.value && produits[select.value]) {
+        const prix = produits[select.value].prix;
+        const qte = parseInt(quantite.value) || 0;
+        const total = prix * qte;
+        
+        prixInput.value = prix.toFixed(2);
+        totalInput.value = total.toFixed(2);
+    } else {
+        prixInput.value = '';
+        totalInput.value = '';
+    }
+    
+    calculerTotalCommande();
+}
+
+function calculerTotalCommande() {
+    const totaux = document.querySelectorAll('.total-ligne');
+    let total = 0;
+    
+    totaux.forEach(input => {
+        total += parseFloat(input.value) || 0;
+    });
+    
+    document.getElementById('total_commande').value = total.toFixed(2);
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    const selects = document.querySelectorAll('.produit-select');
+    const quantites = document.querySelectorAll('.quantite-input');
+    
+    selects.forEach(select => {
+        select.addEventListener('change', calculerTotalLigne);
+    });
+    
+    quantites.forEach(quantite => {
+        quantite.addEventListener('input', calculerTotalLigne);
+    });
+});
+</script>
+{% endblock %} 

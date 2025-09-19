@@ -1,0 +1,756 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Finaliser votre commande - Paiement sécurisé">
+    <title>Commande | iRetailPro</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="{% static 'static-e/img/core-img/favicon.ico' %}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #ff084e;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #3a3a3a;
+            --light-color: #f8fafc;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #ffffff;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #d60739 100%);
+            box-shadow: 0 2px 20px rgba(255, 8, 78, 0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: white !important;
+            transform: translateY(-1px);
+        }
+
+        .breadcrumb {
+            background: var(--light-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 2rem 0;
+        }
+
+        .breadcrumb-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .checkout-header {
+            background: linear-gradient(135deg, var(--light-color) 0%, #e2e8f0 100%);
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .checkout-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+
+        .checkout-subtitle {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+            max-width: 600px;
+        }
+
+        .checkout-section {
+            padding: 2rem 0;
+        }
+
+        .checkout-step {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .checkout-step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #d60739 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+
+        .step-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-control {
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(255, 8, 78, 0.25);
+            outline: none;
+        }
+
+        .form-select {
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(255, 8, 78, 0.25);
+            outline: none;
+        }
+
+        .payment-method {
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary-color);
+            background: rgba(255, 8, 78, 0.05);
+        }
+
+        .payment-method.active {
+            border-color: var(--primary-color);
+            background: rgba(255, 8, 78, 0.1);
+        }
+
+        .payment-method input[type="radio"] {
+            margin-right: 0.75rem;
+        }
+
+        .payment-icon {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+            color: var(--primary-color);
+        }
+
+        .order-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .summary-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-item.total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-top: 2px solid var(--border-color);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #d60739 100%);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 8, 78, 0.4);
+            color: white;
+        }
+
+        .btn-secondary-custom {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .btn-secondary-custom:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: 10px;
+            margin-top: 1rem;
+            color: var(--success-color);
+        }
+
+        .security-badge i {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            padding: 0 2rem;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            position: relative;
+        }
+
+        .progress-step::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+
+        .progress-step:last-child::after {
+            display: none;
+        }
+
+        .progress-step.active::after {
+            background: var(--primary-color);
+        }
+
+        .progress-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--border-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-step.active .progress-circle {
+            background: var(--primary-color);
+        }
+
+        .progress-step.completed .progress-circle {
+            background: var(--success-color);
+        }
+
+        .progress-label {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            text-align: center;
+        }
+
+        .progress-step.active .progress-label {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-title {
+                font-size: 2rem;
+            }
+            
+            .checkout-step {
+                padding: 1.5rem;
+            }
+            
+            .progress-steps {
+                padding: 0 1rem;
+            }
+            
+            .progress-label {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'core:karl_index' %}">
+                <i class="fas fa-store me-2"></i>iRetailPro
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:karl_index' %}">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:karl_shop' %}">Boutique</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:karl_cart' %}">Panier</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'core:karl_checkout' %}">
+                            <i class="fas fa-credit-card me-1"></i>Commande
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Connexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'core:karl_index' %}">
+                        <i class="fas fa-home me-1"></i>Accueil
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'core:karl_shop' %}">Boutique</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'core:karl_cart' %}">Panier</a>
+                </li>
+                <li class="breadcrumb-item active">Commande</li>
+            </ol>
+        </div>
+    </nav>
+
+    <!-- Checkout Header -->
+    <section class="checkout-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="checkout-title">Finaliser votre commande</h1>
+                    <p class="checkout-subtitle">
+                        Complétez vos informations pour finaliser votre achat en toute sécurité.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-end">
+                    <i class="fas fa-credit-card" style="font-size: 5rem; color: var(--primary-color); opacity: 0.1;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Progress Steps -->
+    <div class="container">
+        <div class="progress-steps">
+            <div class="progress-step completed">
+                <div class="progress-circle">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="progress-label">Panier</div>
+            </div>
+            <div class="progress-step active">
+                <div class="progress-circle">2</div>
+                <div class="progress-label">Informations</div>
+            </div>
+            <div class="progress-step">
+                <div class="progress-circle">3</div>
+                <div class="progress-label">Paiement</div>
+            </div>
+            <div class="progress-step">
+                <div class="progress-circle">4</div>
+                <div class="progress-label">Confirmation</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Content -->
+    <section class="checkout-section">
+        <div class="container">
+            <form id="checkoutForm">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <!-- Shipping Information -->
+                        <div class="checkout-step">
+                            <div class="step-header">
+                                <div class="step-number">1</div>
+                                <h3 class="step-title">Informations de livraison</h3>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Prénom *</label>
+                                        <input type="text" class="form-control" name="prenom" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Nom *</label>
+                                        <input type="text" class="form-control" name="nom" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" name="email" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Téléphone *</label>
+                                <input type="tel" class="form-control" name="telephone" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Adresse *</label>
+                                <input type="text" class="form-control" name="adresse" required>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Code postal *</label>
+                                        <input type="text" class="form-control" name="code_postal" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Ville *</label>
+                                        <input type="text" class="form-control" name="ville" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Pays *</label>
+                                        <select class="form-select" name="pays" required>
+                                            <option value="">Sélectionner un pays</option>
+                                            <option value="FR" selected>France</option>
+                                            <option value="BE">Belgique</option>
+                                            <option value="CH">Suisse</option>
+                                            <option value="CA">Canada</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="checkout-step">
+                            <div class="step-header">
+                                <div class="step-number">2</div>
+                                <h3 class="step-title">Mode de paiement</h3>
+                            </div>
+                            
+                            <div class="payment-method active" onclick="selectPayment('card')">
+                                <input type="radio" name="payment_method" value="card" checked>
+                                <i class="fas fa-credit-card payment-icon"></i>
+                                <strong>Carte bancaire</strong>
+                                <p class="mb-0 text-muted">Visa, Mastercard, American Express</p>
+                            </div>
+                            
+                            <div class="payment-method" onclick="selectPayment('paypal')">
+                                <input type="radio" name="payment_method" value="paypal">
+                                <i class="fab fa-paypal payment-icon"></i>
+                                <strong>PayPal</strong>
+                                <p class="mb-0 text-muted">Paiement sécurisé avec PayPal</p>
+                            </div>
+                            
+                            <div class="payment-method" onclick="selectPayment('apple')">
+                                <input type="radio" name="payment_method" value="apple">
+                                <i class="fab fa-apple payment-icon"></i>
+                                <strong>Apple Pay</strong>
+                                <p class="mb-0 text-muted">Paiement rapide et sécurisé</p>
+                            </div>
+
+                            <!-- Card Details (shown when card is selected) -->
+                            <div id="cardDetails" class="mt-3">
+                                <div class="form-group">
+                                    <label class="form-label">Numéro de carte *</label>
+                                    <input type="text" class="form-control" name="card_number" placeholder="1234 5678 9012 3456">
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Date d'expiration *</label>
+                                            <input type="text" class="form-control" name="card_expiry" placeholder="MM/AA">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Code CVV *</label>
+                                            <input type="text" class="form-control" name="card_cvv" placeholder="123">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Nom sur la carte *</label>
+                                    <input type="text" class="form-control" name="card_name" placeholder="Jean Dupont">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4">
+                        <!-- Order Summary -->
+                        <div class="order-summary">
+                            <h3 class="summary-title">
+                                <i class="fas fa-receipt me-2"></i>Résumé de la commande
+                            </h3>
+                            
+                            <div class="summary-item">
+                                <span>Chemise Homme Premium × 1</span>
+                                <span>39 950 FCFA</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span>Polo Sport Moderne × 2</span>
+                                <span>59 900 FCFA</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span>Sous-total</span>
+                                <span>99 850 FCFA</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span>Livraison</span>
+                                <span class="text-success">Gratuite</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span>TVA (20%)</span>
+                                <span>19 970 FCFA</span>
+                            </div>
+                            
+                            <div class="summary-item total">
+                                <span>Total</span>
+                                <span>119 820 FCFA</span>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <button type="submit" class="btn-primary-custom">
+                                    <i class="fas fa-lock me-2"></i>Finaliser la commande
+                                </button>
+                                <a href="{% url 'core:karl_cart' %}" class="btn-secondary-custom">
+                                    <i class="fas fa-arrow-left me-2"></i>Retour au panier
+                                </a>
+                            </div>
+                            
+                            <!-- Security Badge -->
+                            <div class="security-badge">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Paiement 100% sécurisé</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function selectPayment(method) {
+            // Remove active class from all payment methods
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Add active class to selected method
+            event.currentTarget.classList.add('active');
+            
+            // Check the radio button
+            document.querySelector(`input[value="${method}"]`).checked = true;
+            
+            // Show/hide card details
+            const cardDetails = document.getElementById('cardDetails');
+            if (method === 'card') {
+                cardDetails.style.display = 'block';
+            } else {
+                cardDetails.style.display = 'none';
+            }
+        }
+        
+        // Form submission
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Simulate processing
+            const submitBtn = document.querySelector('.btn-primary-custom');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Traitement en cours...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                alert('Commande validée avec succès !');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 2000);
+        });
+        
+        // Format card number
+        document.querySelector('input[name="card_number"]')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+        
+        // Format expiry date
+        document.querySelector('input[name="card_expiry"]')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+        
+        // Format CVV
+        document.querySelector('input[name="card_cvv"]')?.addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
+        });
+    </script>
+</body>
+</html>

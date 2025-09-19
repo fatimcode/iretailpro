@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Catalogue
+            <small>Découvrez tous nos produits</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li class="active">Catalogue</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            {% for produit in produits %}
+            <div class="col-md-4">
+                <!-- Box de produit -->
+                <div class="box box-solid">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">{{ produit.nom }}</h3>
+                    </div>
+                    <div class="box-body">
+                        {% if produit.image %}
+                            <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="img-responsive" style="height: 200px; object-fit: cover; width: 100%;">
+                        {% else %}
+                            <img src="{% static 'img/no-image.png' %}" alt="Pas d'image" class="img-responsive" style="height: 200px; object-fit: cover; width: 100%;">
+                        {% endif %}
+                        <p class="text-muted" style="margin-top: 10px;">{{ produit.description|truncatewords:20 }}</p>
+                    </div>
+                    <div class="box-footer">
+                        <div class="row">
+                            <div class="col-xs-6">
+                                <span class="h4">{{ produit.prix_ttc|floatformat:2 }} €</span>
+                            </div>
+                            <div class="col-xs-6 text-right">
+                                <a href="{% url 'core:produit_detail' produit.slug %}" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-eye"></i> Voir
+                                </a>
+                                <a href="#" class="btn btn-success btn-sm">
+                                    <i class="fa fa-cart-plus"></i> Ajouter
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if forloop.counter|divisibleby:3 and not forloop.last %}
+                </div><div class="row">
+            {% endif %}
+            {% empty %}
+                <div class="col-md-12">
+                    <div class="callout callout-info">
+                        <h4>Aucun produit disponible</h4>
+                        <p>Le catalogue est actuellement vide. De nouveaux produits seront bientôt disponibles !</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</aside>
+{% endblock %} 

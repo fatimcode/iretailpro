@@ -1,0 +1,267 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Ajouter un Produit
+            <small>Nouveau produit pour le catalogue e-commerce</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li><a href="{% url 'core:produits_management' %}">Produits</a></li>
+            <li class="active">Ajouter</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Informations du Produit</h3>
+                    </div>
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="box-body">
+                            {% if messages %}
+                                {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible">
+                                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                    {{ message }}
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="code">Code Produit *</label>
+                                        <input type="text" class="form-control" id="code" name="code" required 
+                                               placeholder="Ex: PROD001" value="{{ form.code.value|default:'' }}">
+                                        <button type="button" class="btn btn-xs btn-info" onclick="generateCode()">
+                                            <i class="fa fa-magic"></i> Générer
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="nom">Nom du Produit *</label>
+                                        <input type="text" class="form-control" id="nom" name="nom" required 
+                                               placeholder="Nom du produit" value="{{ form.nom.value|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="4" 
+                                          placeholder="Description détaillée du produit">{{ form.description.value|default:'' }}</textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="prix_ht">Prix HT (FCFA) *</label>
+                                        <input type="number" class="form-control" id="prix_ht" name="prix_ht" 
+                                               step="0.01" min="0" required placeholder="0.00" 
+                                               value="{{ form.prix_ht.value|default:'' }}" onchange="calculateTTC()">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="tva">TVA (%)</label>
+                                        <input type="number" class="form-control" id="tva" name="tva" 
+                                               step="0.01" min="0" max="100" placeholder="20.00" 
+                                               value="{{ form.tva.value|default:'20.00' }}" onchange="calculateTTC()">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="prix_ttc">Prix TTC (FCFA)</label>
+                                        <input type="text" class="form-control" id="prix_ttc" readonly 
+                                               placeholder="Calculé automatiquement">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="stock_actuel">Stock Initial</label>
+                                        <input type="number" class="form-control" id="stock_actuel" name="stock_actuel" 
+                                               min="0" placeholder="0" value="{{ form.stock_actuel.value|default:'0' }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="unite">Unité</label>
+                                        <select class="form-control" id="unite" name="unite">
+                                            <option value="unite" {% if form.unite.value == 'unite' %}selected{% endif %}>Unité</option>
+                                            <option value="kg" {% if form.unite.value == 'kg' %}selected{% endif %}>Kilogramme</option>
+                                            <option value="g" {% if form.unite.value == 'g' %}selected{% endif %}>Gramme</option>
+                                            <option value="l" {% if form.unite.value == 'l' %}selected{% endif %}>Litre</option>
+                                            <option value="ml" {% if form.unite.value == 'ml' %}selected{% endif %}>Millilitre</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="image">Image du Produit</label>
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                                <p class="help-block">Formats acceptés: JPG, PNG, GIF. Taille max: 2MB</p>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox" id="actif" name="actif" checked> 
+                                        Produit actif (visible sur le site e-commerce)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="box-footer">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save"></i> Enregistrer le Produit
+                            </button>
+                            <a href="{% url 'core:produits_management' %}" class="btn btn-default">
+                                <i class="fa fa-times"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Aperçu E-commerce</h3>
+                    </div>
+                    <div class="box-body">
+                        <div id="preview-card" class="product-preview">
+                            <div class="preview-image">
+                                <img id="preview-img" src="{% static 'img/no-image.png' %}" alt="Aperçu" style="width: 100%; height: 200px; object-fit: cover;">
+                            </div>
+                            <div class="preview-content" style="padding: 15px;">
+                                <h4 id="preview-name">Nom du produit</h4>
+                                <p id="preview-description" class="text-muted">Description du produit...</p>
+                                <div class="price-info">
+                                    <span class="price" id="preview-price">0 FCFA</span>
+                                    <span class="stock" id="preview-stock">Stock: 0</span>
+                                </div>
+                                <button class="btn btn-primary btn-sm" disabled>
+                                    <i class="fa fa-shopping-cart"></i> Ajouter au panier
+                                </button>
+                            </div>
+                        </div>
+                        <p class="help-block">
+                            <i class="fa fa-info-circle"></i> 
+                            Ceci est un aperçu de l'affichage du produit sur le site e-commerce.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Conseils</h3>
+                    </div>
+                    <div class="box-body">
+                        <ul class="list-unstyled">
+                            <li><i class="fa fa-check text-green"></i> Utilisez des images de haute qualité</li>
+                            <li><i class="fa fa-check text-green"></i> Rédigez des descriptions détaillées</li>
+                            <li><i class="fa fa-check text-green"></i> Vérifiez les prix avant publication</li>
+                            <li><i class="fa fa-check text-green"></i> Gérez le stock régulièrement</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+
+<style>
+.product-preview {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+    background: white;
+}
+
+.price-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.price {
+    font-size: 18px;
+    font-weight: bold;
+    color: #3c8dbc;
+}
+
+.stock {
+    font-size: 12px;
+    color: #666;
+}
+</style>
+
+<script>
+function generateCode() {
+    const code = 'PROD' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    document.getElementById('code').value = code;
+}
+
+function calculateTTC() {
+    const prixHT = parseFloat(document.getElementById('prix_ht').value) || 0;
+    const tva = parseFloat(document.getElementById('tva').value) || 0;
+    const prixTTC = prixHT * (1 + tva / 100);
+    
+    document.getElementById('prix_ttc').value = prixTTC.toFixed(2) + ' FCFA';
+    updatePreview();
+}
+
+function updatePreview() {
+    const nom = document.getElementById('nom').value || 'Nom du produit';
+    const description = document.getElementById('description').value || 'Description du produit...';
+    const prixHT = parseFloat(document.getElementById('prix_ht').value) || 0;
+    const tva = parseFloat(document.getElementById('tva').value) || 0;
+    const stock = document.getElementById('stock_actuel').value || 0;
+    
+    const prixTTC = prixHT * (1 + tva / 100);
+    
+    document.getElementById('preview-name').textContent = nom;
+    document.getElementById('preview-description').textContent = description.substring(0, 100) + (description.length > 100 ? '...' : '');
+    document.getElementById('preview-price').textContent = prixTTC.toFixed(0) + ' FCFA';
+    document.getElementById('preview-stock').textContent = 'Stock: ' + stock;
+}
+
+// Aperçu de l'image
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('preview-img').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Mise à jour en temps réel de l'aperçu
+document.getElementById('nom').addEventListener('input', updatePreview);
+document.getElementById('description').addEventListener('input', updatePreview);
+document.getElementById('prix_ht').addEventListener('input', calculateTTC);
+document.getElementById('tva').addEventListener('input', calculateTTC);
+document.getElementById('stock_actuel').addEventListener('input', updatePreview);
+
+// Initialiser l'aperçu
+updatePreview();
+</script>
+{% endblock %}

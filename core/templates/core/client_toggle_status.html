@@ -1,0 +1,220 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Changer le Statut du Client #{{ pk }}</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:clients_list' %}">Clients</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:client_detail' pk=pk %}">Détails</a></li>
+                        <li class="breadcrumb-item active">Changer Statut</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-toggle-on"></i>
+                                Modification du Statut
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <h5><i class="icon fas fa-info"></i> Information</h5>
+                                Vous êtes sur le point de modifier le statut du client #{{ pk }}.
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5>Informations du client:</h5>
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>ID:</strong></td>
+                                            <td>#{{ pk }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nom:</strong></td>
+                                            <td>Client Exemple</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Email:</strong></td>
+                                            <td>client@exemple.com</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Statut actuel:</strong></td>
+                                            <td><span class="badge badge-success">Actif</span></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5>Nouveau statut:</h5>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <div class="form-group">
+                                            <label for="nouveau_statut">Sélectionner le nouveau statut</label>
+                                            <select class="form-control" id="nouveau_statut" name="nouveau_statut" required>
+                                                <option value="">Choisir un statut</option>
+                                                <option value="actif">Actif</option>
+                                                <option value="inactif">Inactif</option>
+                                                <option value="prospect">Prospect</option>
+                                                <option value="suspendu">Suspendu</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="raison">Raison du changement</label>
+                                            <textarea class="form-control" id="raison" name="raison" rows="3" placeholder="Expliquez la raison du changement de statut..."></textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-save"></i> Confirmer le Changement
+                                            </button>
+                                            <a href="{% url 'core:client_detail' pk=pk %}" class="btn btn-secondary">
+                                                <i class="fas fa-times"></i> Annuler
+                                            </a>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Statuts Disponibles</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <span class="badge badge-success">Actif</span>
+                                <small class="text-muted d-block">Client actif et autorisé à effectuer des commandes</small>
+                            </div>
+                            <div class="mb-3">
+                                <span class="badge badge-secondary">Inactif</span>
+                                <small class="text-muted d-block">Client inactif, ne peut pas commander</small>
+                            </div>
+                            <div class="mb-3">
+                                <span class="badge badge-info">Prospect</span>
+                                <small class="text-muted d-block">Client potentiel, pas encore confirmé</small>
+                            </div>
+                            <div class="mb-3">
+                                <span class="badge badge-warning">Suspendu</span>
+                                <small class="text-muted d-block">Client temporairement suspendu</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Historique</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                <div class="time-label">
+                                    <span class="bg-green">Aujourd'hui</span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-user-check bg-green"></i>
+                                    <div class="timeline-item">
+                                        <span class="time"><i class="fas fa-clock"></i> 14:30</span>
+                                        <h3 class="timeline-header">Statut activé</h3>
+                                        <div class="timeline-body">
+                                            Le client a été activé par l'administrateur.
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="time-label">
+                                    <span class="bg-blue">2024-01-15</span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-user-plus bg-blue"></i>
+                                    <div class="timeline-item">
+                                        <span class="time"><i class="fas fa-clock"></i> 10:15</span>
+                                        <h3 class="timeline-header">Client créé</h3>
+                                        <div class="timeline-body">
+                                            Nouveau client ajouté au système.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Validation du formulaire
+    $('form').on('submit', function(e) {
+        var nouveauStatut = $('#nouveau_statut').val();
+        var raison = $('#raison').val().trim();
+        
+        if (nouveauStatut === '') {
+            alert('Veuillez sélectionner un nouveau statut');
+            $('#nouveau_statut').focus();
+            e.preventDefault();
+            return false;
+        }
+        
+        if (raison === '') {
+            if (!confirm('Aucune raison n\'a été fournie. Voulez-vous continuer ?')) {
+                e.preventDefault();
+                return false;
+            }
+        }
+    });
+    
+    // Prévisualisation du badge
+    $('#nouveau_statut').on('change', function() {
+        var statut = $(this).val();
+        var badgeClass = '';
+        var badgeText = '';
+        
+        switch(statut) {
+            case 'actif':
+                badgeClass = 'badge-success';
+                badgeText = 'Actif';
+                break;
+            case 'inactif':
+                badgeClass = 'badge-secondary';
+                badgeText = 'Inactif';
+                break;
+            case 'prospect':
+                badgeClass = 'badge-info';
+                badgeText = 'Prospect';
+                break;
+            case 'suspendu':
+                badgeClass = 'badge-warning';
+                badgeText = 'Suspendu';
+                break;
+        }
+        
+        if (badgeClass && badgeText) {
+            $('.table tr:last td:last').html('<span class="badge ' + badgeClass + '">' + badgeText + '</span>');
+        }
+    });
+});
+</script>
+{% endblock %} 

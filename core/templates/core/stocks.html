@@ -1,0 +1,224 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Stocks
+            <small>Visualisation et contrôle des stocks</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:index' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li class="active">Stocks</li>
+        </ol>
+    </section>
+    <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-aqua">
+                    <div class="inner">
+                        <h3>{{ total_produits|default:"0" }}</h3>
+                        <p>Total produits</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-cubes"></i>
+                    </div>
+                    <a href="#" class="small-box-footer">Plus d'infos <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-green">
+                    <div class="inner">
+                        <h3>{{ valeur_stock|default:"0" }}€</h3>
+                        <p>Valeur du stock</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-eur"></i>
+                    </div>
+                    <a href="#" class="small-box-footer">Plus d'infos <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-yellow">
+                    <div class="inner">
+                        <h3>{{ produits_faible_stock|default:"0" }}</h3>
+                        <p>Stock faible</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-exclamation-triangle"></i>
+                    </div>
+                    {# <a href="{% url 'core:stock_alertes' %}" class="small-box-footer">Plus d'infos <i class="fa fa-arrow-circle-right"></i></a> #}
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-red">
+                    <div class="inner">
+                        <h3>{{ produits_rupture|default:"0" }}</h3>
+                        <p>En rupture</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-times-circle"></i>
+                    </div>
+                    <a href="#" class="small-box-footer">Plus d'infos <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <!-- Liste des stocks -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Liste des stocks</h3>
+                        <div class="box-tools pull-right">
+                            <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                            <button class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <form class="row mb-3">
+                            <div class="col-md-3 mb-2">
+                                <div class="form-group">
+                                    <label>Statut</label>
+                                    <select class="form-control">
+                                        <option>Tous</option>
+                                        <option>En stock</option>
+                                        <option>Stock faible</option>
+                                        <option>Rupture</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <div class="form-group">
+                                    <label>Rechercher</label>
+                                    <input type="text" class="form-control" placeholder="Nom du produit...">
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <div class="form-group">
+                                    <label>Prix</label>
+                                    <select class="form-control">
+                                        <option>Tous</option>
+                                        <option>0-10€</option>
+                                        <option>10-50€</option>
+                                        <option>50€+</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2 d-flex align-items-end">
+                                <button class="btn btn-primary btn-block">Filtrer</button>
+                            </div>
+                        </form>
+                        <div class="table-responsive">
+                            <table class="table no-margin">
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Catégorie</th>
+                                        <th>Stock actuel</th>
+                                        <th>Seuil d'alerte</th>
+                                        <th>Statut</th>
+                                        <th>Prix</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for produit in produits %}
+                                    <tr>
+                                        <td>
+                                            <div class="product-img">
+                                                {% if produit.image %}
+                                                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" style="width: 40px; height: 40px;">
+                                                {% else %}
+                                                <img src="{% static 'img/default-product.png' %}" alt="{{ produit.nom }}" style="width: 40px; height: 40px;">
+                                                {% endif %}
+                                            </div>
+                                            <div class="product-info">
+                                                <a href="{% url 'core:produit_detail' produit.slug %}" class="product-title">{{ produit.nom }}</a>
+                                                <span class="product-description">{{ produit.code }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ produit.categorie.nom }}</td>
+                                        <td>
+                                            <span class="label label-{% if produit.stock_actuel <= produit.stock_minimum %}danger{% elif produit.stock_actuel <= produit.stock_minimum|add:produit.stock_minimum %}warning{% else %}success{% endif %}">
+                                                {{ produit.stock_actuel }}
+                                            </span>
+                                        </td>
+                                        <td>{{ produit.stock_minimum }}</td>
+                                        <td>
+                                            {% if produit.stock_actuel == 0 %}
+                                            <span class="label label-danger">Rupture</span>
+                                            {% elif produit.stock_actuel <= produit.stock_minimum %}
+                                            <span class="label label-warning">Faible</span>
+                                            {% else %}
+                                            <span class="label label-success">Normal</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ produit.prix_ttc }}€</td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-xs btn-primary" data-toggle="modal" data-target="#ajusterStock{{ produit.id }}">
+                                                    <i class="fa fa-edit"></i> Ajuster
+                                                </button>
+                                                {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-xs btn-info"> #}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center">Aucun produit trouvé</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="box-footer clearfix d-flex justify-content-between">
+                        {# <a href="{% url 'core:produit_add' %}" class="btn btn-sm btn-default btn-flat">Ajouter un produit</a> #}
+                        {# <a href="{% url 'core:stock_mouvements' %}" class="btn btn-sm btn-default btn-flat">Voir les mouvements</a> #}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+<!-- Modal pour ajuster le stock -->
+{% for produit in produits %}
+<div class="modal fade" id="ajusterStock{{ produit.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title">Ajuster le stock - {{ produit.nom }}</h4>
+            </div>
+            <form method="post" action="{% url 'core:ajuster_stock' produit.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Stock actuel</label>
+                        <input type="text" class="form-control" value="{{ produit.stock_actuel }}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Nouveau stock</label>
+                        <input type="number" name="nouveau_stock" class="form-control" value="{{ produit.stock_actuel }}" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Commentaire</label>
+                        <textarea name="commentaire" class="form-control" rows="3" placeholder="Raison de l'ajustement..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %} 

@@ -1,0 +1,116 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Configuration
+            <small>Paramètres généraux de la boutique</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li class="active">Configuration</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <h3 class="box-title"><i class="fa fa-info-circle"></i> Identité de la boutique</h3>
+                        </div>
+                        <div class="box-body">
+                            <div class="form-group {% if form.nom_boutique.errors %}has-error{% endif %}">
+                                <label for="{{ form.nom_boutique.id_for_label }}"><i class="fa fa-home"></i> Nom de la boutique</label>
+                                {{ form.nom_boutique }}
+                                {% for error in form.nom_boutique.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+                            </div>
+                            <div class="form-group {% if form.adresse.errors %}has-error{% endif %}">
+                                <label for="{{ form.adresse.id_for_label }}"><i class="fa fa-map-marker"></i> Adresse</label>
+                                {{ form.adresse }}
+                                {% for error in form.adresse.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+                            </div>
+                            <div class="form-group {% if form.site_web.errors %}has-error{% endif %}">
+                                <label for="{{ form.site_web.id_for_label }}"><i class="fa fa-globe"></i> Site web</label>
+                                {{ form.site_web }}
+                                {% for error in form.site_web.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="box box-info">
+                        <div class="box-header with-border">
+                            <h3 class="box-title"><i class="fa fa-phone"></i> Coordonnées & Paramètres régionaux</h3>
+                        </div>
+                        <div class="box-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.telephone.errors %}has-error{% endif %}">
+                                        <label for="{{ form.telephone.id_for_label }}"><i class="fa fa-phone"></i> Téléphone</label>
+                                        {{ form.telephone }}
+                                        {% for error in form.telephone.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.email.errors %}has-error{% endif %}">
+                                        <label for="{{ form.email.id_for_label }}"><i class="fa fa-envelope"></i> Email</label>
+                                        {{ form.email }}
+                                        {% for error in form.email.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.fuseau_horaire.errors %}has-error{% endif %}">
+                                        <label for="{{ form.fuseau_horaire.id_for_label }}"><i class="fa fa-clock-o"></i> Fuseau horaire</label>
+                                        {{ form.fuseau_horaire }}
+                                        {% for error in form.fuseau_horaire.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group {% if form.devise.errors %}has-error{% endif %}">
+                                        <label for="{{ form.devise.id_for_label }}"><i class="fa fa-money"></i> Devise</label>
+                                        {{ form.devise }}
+                                        {% for error in form.devise.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="box box-success">
+                        <div class="box-header with-border">
+                            <h3 class="box-title"><i class="fa fa-image"></i> Logo de la boutique</h3>
+                        </div>
+                        <div class="box-body text-center">
+                            {% if form.instance.logo %}
+                                <img src="{{ form.instance.logo.url }}" alt="Logo actuel" class="img-responsive img-thumbnail" style="max-height: 150px; margin-bottom: 15px;">
+                            {% else %}
+                                <div class="text-muted" style="margin-bottom: 15px;">Aucun logo</div>
+                            {% endif %}
+                            <div class="form-group {% if form.logo.errors %}has-error{% endif %}">
+                                {{ form.logo }}
+                                {% for error in form.logo.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="box box-solid">
+                        <div class="box-body">
+                            <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa fa-save"></i> Enregistrer les modifications</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
+</aside>
+{% endblock %} 

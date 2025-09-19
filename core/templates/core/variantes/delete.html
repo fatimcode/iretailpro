@@ -1,0 +1,138 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Supprimer la Variante</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:variantes_liste' %}">Variantes</a></li>
+                        <li class="breadcrumb-item active">Supprimer</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card card-danger">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Confirmation de suppression
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-danger">
+                                <h5><i class="icon fas fa-ban"></i> Attention !</h5>
+                                Êtes-vous sûr de vouloir supprimer cette variante ?
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th>Produit :</th>
+                                            <td>{{ variante.produit.nom }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Type :</th>
+                                            <td>{{ variante.get_nom_display }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Valeur :</th>
+                                            <td><strong>{{ variante.valeur }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Référence :</th>
+                                            <td><code>{{ variante.code_sku }}</code></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th>Prix supplémentaire :</th>
+                                            <td>
+                                                {% if variante.prix_supplement > 0 %}
+                                                    +{{ variante.prix_supplement }}€
+                                                {% else %}
+                                                    Aucun
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Stock actuel :</th>
+                                            <td>{{ variante.stock }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Statut :</th>
+                                            <td>
+                                                {% if variante.actif %}
+                                                    <span class="badge badge-success">Actif</span>
+                                                {% else %}
+                                                    <span class="badge badge-secondary">Inactif</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-info-circle"></i> Conséquences de la suppression :</h6>
+                                <ul class="mb-0">
+                                    <li>Cette action est irréversible</li>
+                                    <li>Toutes les données de cette variante seront perdues</li>
+                                    <li>Les commandes existantes utilisant cette variante ne seront pas affectées</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <form method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Confirmer la suppression
+                                </button>
+                                <a href="{% url 'core:variantes_liste' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Annuler
+                                </a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Actions alternatives</h3>
+                        </div>
+                        <div class="card-body">
+                            <a href="{% url 'core:variante_edit' variante.pk %}" class="btn btn-warning btn-block mb-2">
+                                <i class="fas fa-edit"></i> Modifier au lieu de supprimer
+                            </a>
+                            <a href="{% url 'core:variante_detail' variante.pk %}" class="btn btn-info btn-block mb-2">
+                                <i class="fas fa-eye"></i> Voir les détails
+                            </a>
+                            <a href="{% url 'core:variantes_liste' %}" class="btn btn-secondary btn-block">
+                                <i class="fas fa-list"></i> Retour à la liste
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %} 

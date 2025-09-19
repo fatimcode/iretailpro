@@ -1,0 +1,193 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<!-- Right side column. Contains the navbar and content of the page -->
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Notifications
+            <small>Centre de notifications</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li class="active">Notifications</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Vos notifications</h3>
+                        <div class="box-tools pull-right">
+                            <form method="post" action="{% url 'core:notification_mark_read' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="fa fa-check"></i> Marquer tout comme lu
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        {% if notifications %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">Statut</th>
+                                        <th>Titre</th>
+                                        <th>Message</th>
+                                        <th>Date</th>
+                                        <th style="width: 100px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for notification in notifications %}
+                                    <tr class="{% if not notification.lu %}unread{% endif %}">
+                                        <td>
+                                            {% if notification.lu %}
+                                            <span class="label label-success"><i class="fa fa-check"></i></span>
+                                            {% else %}
+                                            <span class="label label-warning"><i class="fa fa-bell"></i></span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <strong>{{ notification.titre|default:"Notification" }}</strong>
+                                        </td>
+                                        <td>
+                                            {{ notification.message|truncatechars:100 }}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ notification.date_creation|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            {% if not notification.lu %}
+                                            <form method="post" action="{% url 'core:notification_mark_read' %}" style="display: inline;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="notification_id" value="{{ notification.id }}">
+                                                <button type="submit" class="btn btn-xs btn-success" title="Marquer comme lu">
+                                                    <i class="fa fa-check"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                            {% if notification.lien %}
+                                            <a href="{{ notification.lien }}" class="btn btn-xs btn-info" title="Voir détails">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center" style="padding: 40px;">
+                            <i class="fa fa-bell-o fa-3x text-muted"></i>
+                            <h3 class="text-muted">Aucune notification</h3>
+                            <p class="text-muted">Vous n'avez aucune notification pour le moment.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if notifications %}
+                    <div class="box-footer clearfix">
+                        <div class="pull-left">
+                            <p class="text-muted">
+                                Affichage de {{ notifications|length }} notification{{ notifications|length|pluralize }}
+                            </p>
+                        </div>
+                        <div class="pull-right">
+                            <p class="text-muted">
+                                {% with unread_count=notifications|length %}
+                                {{ unread_count }} non lue{{ unread_count|pluralize }}
+                                {% endwith %}
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification settings -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Paramètres de notifications</h3>
+                    </div>
+                    <div class="box-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="email_notifications" checked> Recevoir les notifications par email
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="stock_alerts" checked> Alertes de stock bas
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="order_updates" checked> Mises à jour de commandes
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="payment_notifications" checked> Notifications de paiement
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Sauvegarder les paramètres</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Types de notifications</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="alert alert-info">
+                            <h4><i class="fa fa-info"></i> Informations</h4>
+                            <p>Notifications générales sur le système</p>
+                        </div>
+                        <div class="alert alert-warning">
+                            <h4><i class="fa fa-exclamation-triangle"></i> Alertes</h4>
+                            <p>Alertes de stock, commandes en attente, etc.</p>
+                        </div>
+                        <div class="alert alert-success">
+                            <h4><i class="fa fa-check"></i> Confirmations</h4>
+                            <p>Confirmations de commandes, paiements, etc.</p>
+                        </div>
+                        <div class="alert alert-danger">
+                            <h4><i class="fa fa-times"></i> Erreurs</h4>
+                            <p>Erreurs système, problèmes de paiement, etc.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- /.content -->
+</aside><!-- /.right-side -->
+
+<style>
+.unread {
+    background-color: #f9f9f9;
+    font-weight: bold;
+}
+.unread:hover {
+    background-color: #f5f5f5;
+}
+</style>
+{% endblock %} 

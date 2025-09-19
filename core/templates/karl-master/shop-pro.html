@@ -1,0 +1,527 @@
+{% extends 'karl-master/base.html' %}
+{% load static %}
+
+{% block title %}Boutique | iRetailPro{% endblock %}
+{% block meta_description %}Boutique en ligne - Découvrez notre collection de vêtements et accessoires de qualité{% endblock %}
+
+{% block extra_css %}
+<style>
+    .breadcrumb {
+        background: var(--light-color);
+        border-radius: 10px;
+        padding: 1rem;
+        margin: 2rem 0;
+    }
+
+    .breadcrumb-item a {
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+
+    .shop-header {
+        background: linear-gradient(135deg, var(--light-color) 0%, #e2e8f0 100%);
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+    }
+
+    .shop-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin-bottom: 1rem;
+    }
+
+    .shop-subtitle {
+        font-size: 1.1rem;
+        color: var(--secondary-color);
+        max-width: 600px;
+    }
+
+    .filters-sidebar {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+    }
+
+    .filter-section {
+        margin-bottom: 2rem;
+    }
+
+    .filter-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .filter-option {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.8rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-option:hover {
+        color: var(--primary-color);
+    }
+
+    .filter-option input {
+        margin-right: 0.8rem;
+        accent-color: var(--primary-color);
+    }
+
+    .price-range {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .price-input {
+        flex: 1;
+        padding: 0.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    .products-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .products-count {
+        color: var(--secondary-color);
+        font-weight: 500;
+    }
+
+    .sort-dropdown {
+        min-width: 200px;
+    }
+
+    .sort-dropdown select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: white;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .product-image-container {
+        position: relative;
+        overflow: hidden;
+        height: 250px;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.05);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: var(--primary-color);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .product-actions {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .product-card:hover .product-actions {
+        opacity: 1;
+    }
+
+    .action-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        background: white;
+        color: var(--dark-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .product-info {
+        padding: 1.5rem;
+    }
+
+    .product-category {
+        color: var(--secondary-color);
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 0.8rem;
+        line-height: 1.4;
+    }
+
+    .product-price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .stars {
+        color: #fbbf24;
+    }
+
+    .rating-text {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--secondary-color);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    @media (max-width: 768px) {
+        .shop-title {
+            font-size: 2rem;
+        }
+        
+        .products-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .filters-sidebar {
+            position: static;
+            margin-bottom: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <div class="container">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'core:karl_index' %}">
+                    <i class="fas fa-home me-1"></i>Accueil
+                </a>
+            </li>
+            <li class="breadcrumb-item active">Boutique</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Shop Header -->
+<section class="shop-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="shop-title">Notre Boutique</h1>
+                <p class="shop-subtitle">
+                    Découvrez notre collection exclusive de vêtements et accessoires de qualité premium. 
+                    Des pièces soigneusement sélectionnées pour votre style unique.
+                </p>
+            </div>
+            <div class="col-lg-4 text-end">
+                <i class="fas fa-shopping-bag" style="font-size: 5rem; color: var(--primary-color); opacity: 0.1;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Shop Content -->
+<section class="shop-content">
+    <div class="container">
+        <div class="row">
+            <!-- Filters Sidebar -->
+            <div class="col-lg-3">
+                <div class="filters-sidebar">
+                    <h3 class="filter-title">
+                        <i class="fas fa-filter me-2"></i>Filtres
+                    </h3>
+                    
+                    <!-- Categories Filter -->
+                    <div class="filter-section">
+                        <h4 class="filter-title">Catégories</h4>
+                        {% for categorie in categories %}
+                        <div class="filter-option">
+                            <input type="checkbox" id="cat-{{ categorie.id }}" name="categories" value="{{ categorie.id }}">
+                            <label for="cat-{{ categorie.id }}">{{ categorie.nom }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Price Filter -->
+                    <div class="filter-section">
+                        <h4 class="filter-title">Prix</h4>
+                        <div class="price-range">
+                            <input type="number" class="price-input" placeholder="Min" name="prix_min" value="{{ prix_min }}">
+                            <span>-</span>
+                            <input type="number" class="price-input" placeholder="Max" name="prix_max" value="{{ prix_max }}">
+                        </div>
+                    </div>
+                    
+                    <!-- Apply Filters Button -->
+                    <button class="btn btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-search me-2"></i>Appliquer les filtres
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Products Section -->
+            <div class="col-lg-9">
+                <!-- Products Header -->
+                <div class="products-header">
+                    <div class="products-count">
+                        <strong>{{ produits|length }}</strong> produit{{ produits|length|pluralize }} trouvé{{ produits|length|pluralize }}
+                    </div>
+                    
+                    <div class="sort-dropdown">
+                        <select name="sort" onchange="sortProducts(this.value)">
+                            <option value="default" {% if sort_by == 'default' %}selected{% endif %}>Trier par défaut</option>
+                            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Plus récents</option>
+                            <option value="low-high" {% if sort_by == 'low-high' %}selected{% endif %}>Prix croissant</option>
+                            <option value="high-low" {% if sort_by == 'high-low' %}selected{% endif %}>Prix décroissant</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Products Grid -->
+                {% if produits %}
+                <div class="products-grid">
+                    {% for produit in produits %}
+                    <div class="product-card">
+                        <div class="product-image-container">
+                            {% if produit.image_name %}
+                            <img src="{% static 'static-e/img/product-img/' %}{{ produit.image_name }}" 
+                                 alt="{{ produit.nom }}" 
+                                 class="product-image"
+                                 onerror="this.src='/static/static-e/img/product-img/product-1.jpg'">
+                            {% else %}
+                            <img src="{% static 'static-e/img/product-img/product-1.jpg' %}" 
+                                 alt="{{ produit.nom }}" 
+                                 class="product-image">
+                            {% endif %}
+                            
+                            <div class="product-badge">
+                                <i class="fas fa-star me-1"></i>Premium
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="action-btn" title="Ajouter aux favoris">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                                <button class="action-btn" title="Aperçu rapide">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="product-info">
+                            <div class="product-category">{{ produit.categorie|default:"Mode" }}</div>
+                            <h3 class="product-title">{{ produit.nom }}</h3>
+                            
+                            <div class="product-rating">
+                                <div class="stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-text">(4.8)</span>
+                            </div>
+                            
+                            <div class="product-price">{{ produit.prix|floatformat:0 }} FCFA</div>
+                            
+                            <button class="btn btn-primary w-100" onclick="addToCart({{ produit.id }})">
+                                <i class="fas fa-shopping-cart me-2"></i>Ajouter au panier
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <h3>Aucun produit trouvé</h3>
+                    <p>Essayez de modifier vos critères de recherche ou parcourez toutes nos catégories.</p>
+                </div>
+                {% endif %}
+                
+                <!-- Pagination -->
+                <div class="pagination-container">
+                    <div class="pagination">
+                        <a href="#" class="page-link">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        <a href="#" class="page-link active">1</a>
+                        <a href="#" class="page-link">2</a>
+                        <a href="#" class="page-link">3</a>
+                        <a href="#" class="page-link">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function sortProducts(sortBy) {
+        const url = new URL(window.location);
+        url.searchParams.set('sort', sortBy);
+        window.location.href = url.toString();
+    }
+    
+    function applyFilters() {
+        const url = new URL(window.location);
+        
+        // Get selected categories
+        const categories = [];
+        document.querySelectorAll('input[name="categories"]:checked').forEach(cb => {
+            categories.push(cb.value);
+        });
+        
+        if (categories.length > 0) {
+            url.searchParams.set('categorie', categories[0]); // For simplicity, use first category
+        } else {
+            url.searchParams.delete('categorie');
+        }
+        
+        // Get price range
+        const prixMin = document.querySelector('input[name="prix_min"]').value;
+        const prixMax = document.querySelector('input[name="prix_max"]').value;
+        
+        if (prixMin) {
+            url.searchParams.set('prix_min', prixMin);
+        } else {
+            url.searchParams.delete('prix_min');
+        }
+        
+        if (prixMax) {
+            url.searchParams.set('prix_max', prixMax);
+        } else {
+            url.searchParams.delete('prix_max');
+        }
+        
+        window.location.href = url.toString();
+    }
+    
+    // Initialize filters based on URL parameters
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Set category checkboxes
+        const categorie = urlParams.get('categorie');
+        if (categorie) {
+            const checkbox = document.getElementById('cat-' + categorie);
+            if (checkbox) checkbox.checked = true;
+        }
+        
+        // Set price inputs
+        const prixMin = urlParams.get('prix_min');
+        const prixMax = urlParams.get('prix_max');
+        
+        if (prixMin) {
+            document.querySelector('input[name="prix_min"]').value = prixMin;
+        }
+        
+        if (prixMax) {
+            document.querySelector('input[name="prix_max"]').value = prixMax;
+        }
+    });
+</script>
+{% endblock %}

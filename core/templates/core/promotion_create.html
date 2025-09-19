@@ -1,0 +1,251 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Créer une Promotion
+            <small>Nouvelle promotion ou code promo</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li><a href="{% url 'core:promotions_list' %}">Promotions</a></li>
+            <li class="active">Créer</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Informations de la Promotion</h3>
+                    </div>
+                    <form method="post" class="form-horizontal">
+                        {% csrf_token %}
+                        <div class="box-body">
+                            <!-- Nom -->
+                            <div class="form-group">
+                                <label for="nom" class="col-sm-3 control-label">Nom *</label>
+                                <div class="col-sm-9">
+                                    <input type="text" class="form-control" id="nom" name="nom" required 
+                                           placeholder="Ex: Soldes d'été 2024">
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="form-group">
+                                <label for="description" class="col-sm-3 control-label">Description *</label>
+                                <div class="col-sm-9">
+                                    <textarea class="form-control" id="description" name="description" rows="3" required
+                                              placeholder="Description détaillée de la promotion"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Type de promotion -->
+                            <div class="form-group">
+                                <label for="type" class="col-sm-3 control-label">Type *</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control" id="type" name="type" required onchange="toggleValueField()">
+                                        <option value="">Sélectionner un type</option>
+                                        <option value="pourcentage">Pourcentage</option>
+                                        <option value="montant_fixe">Montant fixe</option>
+                                        <option value="gratuit">Produit gratuit</option>
+                                        <option value="lot">Achetez X, obtenez Y</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Valeur -->
+                            <div class="form-group" id="valeur-group">
+                                <label for="valeur" class="col-sm-3 control-label">Valeur *</label>
+                                <div class="col-sm-9">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="valeur" name="valeur" 
+                                               step="0.01" min="0" required>
+                                        <span class="input-group-addon" id="valeur-unit">%</span>
+                                    </div>
+                                    <small class="help-block" id="valeur-help">
+                                        Pourcentage de réduction (ex: 20 pour 20%)
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Code promo -->
+                            <div class="form-group">
+                                <label for="code_promo" class="col-sm-3 control-label">Code Promo</label>
+                                <div class="col-sm-9">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="code_promo" name="code_promo" 
+                                               placeholder="Ex: SOLDES2024">
+                                        <span class="input-group-btn">
+                                            <button type="button" class="btn btn-default" onclick="generateCode()">
+                                                <i class="fa fa-random"></i> Générer
+                                            </button>
+                                        </span>
+                                    </div>
+                                    <small class="help-block">Laissez vide si aucun code n'est requis</small>
+                                </div>
+                            </div>
+
+                            <!-- Dates -->
+                            <div class="form-group">
+                                <label for="date_debut" class="col-sm-3 control-label">Date de début *</label>
+                                <div class="col-sm-9">
+                                    <input type="datetime-local" class="form-control" id="date_debut" name="date_debut" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="date_fin" class="col-sm-3 control-label">Date de fin *</label>
+                                <div class="col-sm-9">
+                                    <input type="datetime-local" class="form-control" id="date_fin" name="date_fin" required>
+                                </div>
+                            </div>
+
+                            <!-- Montant minimum -->
+                            <div class="form-group">
+                                <label for="montant_minimum" class="col-sm-3 control-label">Montant minimum</label>
+                                <div class="col-sm-9">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="montant_minimum" name="montant_minimum" 
+                                               step="0.01" min="0" value="0">
+                                        <span class="input-group-addon">FCFA</span>
+                                    </div>
+                                    <small class="help-block">Montant minimum de commande pour bénéficier de la promotion</small>
+                                </div>
+                            </div>
+
+                            <!-- Montant maximum -->
+                            <div class="form-group">
+                                <label for="montant_maximum" class="col-sm-3 control-label">Réduction maximum</label>
+                                <div class="col-sm-9">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="montant_maximum" name="montant_maximum" 
+                                               step="0.01" min="0">
+                                        <span class="input-group-addon">FCFA</span>
+                                    </div>
+                                    <small class="help-block">Montant maximum de réduction (laissez vide pour illimité)</small>
+                                </div>
+                            </div>
+
+                            <!-- Nombre d'utilisations max -->
+                            <div class="form-group">
+                                <label for="nombre_utilisations_max" class="col-sm-3 control-label">Utilisations max</label>
+                                <div class="col-sm-9">
+                                    <input type="number" class="form-control" id="nombre_utilisations_max" 
+                                           name="nombre_utilisations_max" min="1">
+                                    <small class="help-block">Nombre maximum d'utilisations (laissez vide pour illimité)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="box-footer">
+                            <a href="{% url 'core:promotions_list' %}" class="btn btn-default">
+                                <i class="fa fa-arrow-left"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary pull-right">
+                                <i class="fa fa-save"></i> Créer la Promotion
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Aide -->
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Aide</h3>
+                    </div>
+                    <div class="box-body">
+                        <h5><i class="fa fa-info-circle"></i> Types de promotions</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Pourcentage:</strong> Réduction en % du montant</li>
+                            <li><strong>Montant fixe:</strong> Réduction d'un montant fixe</li>
+                            <li><strong>Produit gratuit:</strong> Produit offert</li>
+                            <li><strong>Achetez X, obtenez Y:</strong> Promotion par lot</li>
+                        </ul>
+
+                        <h5><i class="fa fa-calendar"></i> Planification</h5>
+                        <p class="text-muted">
+                            Les promotions créées sont automatiquement planifiées. 
+                            Vous pouvez les activer manuellement depuis la liste.
+                        </p>
+
+                        <h5><i class="fa fa-code"></i> Codes promo</h5>
+                        <p class="text-muted">
+                            Les codes promo permettent aux clients d'appliquer la promotion 
+                            en saisissant le code lors du checkout.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+
+<script>
+function toggleValueField() {
+    const type = document.getElementById('type').value;
+    const valeurGroup = document.getElementById('valeur-group');
+    const valeurInput = document.getElementById('valeur');
+    const valeurUnit = document.getElementById('valeur-unit');
+    const valeurHelp = document.getElementById('valeur-help');
+
+    switch(type) {
+        case 'pourcentage':
+            valeurGroup.style.display = 'block';
+            valeurUnit.textContent = '%';
+            valeurHelp.textContent = 'Pourcentage de réduction (ex: 20 pour 20%)';
+            valeurInput.max = '100';
+            valeurInput.required = true;
+            break;
+        case 'montant_fixe':
+            valeurGroup.style.display = 'block';
+            valeurUnit.textContent = 'FCFA';
+            valeurHelp.textContent = 'Montant fixe de réduction en FCFA';
+            valeurInput.removeAttribute('max');
+            valeurInput.required = true;
+            break;
+        case 'gratuit':
+        case 'lot':
+            valeurGroup.style.display = 'none';
+            valeurInput.required = false;
+            valeurInput.value = '0';
+            break;
+        default:
+            valeurGroup.style.display = 'block';
+            valeurInput.required = true;
+    }
+}
+
+function generateCode() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code = '';
+    for (let i = 0; i < 8; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    document.getElementById('code_promo').value = code;
+}
+
+// Initialiser les dates par défaut
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const nextWeek = new Date(now);
+    nextWeek.setDate(nextWeek.getDate() + 7);
+    
+    document.getElementById('date_debut').value = tomorrow.toISOString().slice(0, 16);
+    document.getElementById('date_fin').value = nextWeek.toISOString().slice(0, 16);
+    
+    toggleValueField();
+});
+</script>
+{% endblock %}

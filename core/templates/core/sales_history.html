@@ -1,0 +1,362 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Historique et suivi des ventes{% endblock %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>
+            Ventes
+            <small>Historique et suivi des ventes</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:home' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li class="active">Ventes</li>
+        </ol>
+    </section>
+
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-lg-3 col-xs-6">
+                <!-- small box -->
+                <div class="small-box bg-aqua">
+                    <div class="inner">
+                        <h3>{{ ventes_jour|default:"0" }}</h3>
+                        <p>Ventes du jour</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion ion-bag"></i>
+                    </div>
+                    <a href="#" class="small-box-footer">Plus d'infos <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div><!-- ./col -->
+            <div class="col-lg-3 col-xs-6">
+                <!-- small box -->
+                <div class="small-box bg-green">
+                    <div class="inner">
+                        <h3>{{ ca_jour|default:"0" }}€</h3>
+                        <p>CA du jour</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion ion-stats-bars"></i>
+                    </div>
+                    <a href="#" class="small-box-footer">Plus d'infos <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div><!-- ./col -->
+            <div class="col-lg-3 col-xs-6">
+                <!-- small box -->
+                <div class="small-box bg-yellow">
+                    <div class="inner">
+                        <h3>{{ ventes_semaine|default:"0" }}</h3>
+                        <p>Ventes de la semaine</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion ion-calendar"></i>
+                    </div>
+                    <a href="#" class="small-box-footer">Plus d'infos <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div><!-- ./col -->
+            <div class="col-lg-3 col-xs-6">
+                <!-- small box -->
+                <div class="small-box bg-red">
+                    <div class="inner">
+                        <h3>{{ ca_mois|default:"0" }}€</h3>
+                        <p>CA du mois</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion ion-pie-graph"></i>
+                    </div>
+                    <a href="{% url 'core:rapports' %}" class="small-box-footer">Plus d'infos <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div><!-- ./col -->
+        </div><!-- /.row -->
+
+        <!-- Historique des ventes -->
+        <div class="box box-primary">
+            <div class="box-header">
+                <h3 class="box-title">Historique des ventes</h3>
+                <div class="box-tools pull-right">
+                    <button class="btn btn-primary btn-sm" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                    <button class="btn btn-primary btn-sm" data-widget="remove"><i class="fa fa-times"></i></button>
+                </div>
+            </div><!-- /.box-header -->
+            <div class="box-body">
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="periode">Période</label>
+                            <select class="form-control" id="periode">
+                                <option>Aujourd'hui</option>
+                                <option>Hier</option>
+                                <option>Cette semaine</option>
+                                <option>Ce mois-ci</option>
+                                <option>Cette année</option>
+                                <option>Personnalisé</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="vendeur">Vendeur</label>
+                            <select class="form-control" id="vendeur">
+                                <option>Tous les vendeurs</option>
+                                {% for vendeur in vendeurs %}
+                                <option>{{ vendeur.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="statut">Statut</label>
+                            <select class="form-control" id="statut">
+                                <option>Tous</option>
+                                <option>Payé</option>
+                                <option>En attente</option>
+                                <option>Annulé</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="recherche">Rechercher</label>
+                            <input type="text" class="form-control" id="recherche" placeholder="N° vente...">
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button class="btn btn-primary mt-4" style="margin-top: 24px;"><i class="fa fa-filter"></i> Filtrer</button>
+                        <a href="{% url 'core:sale_new' %}" class="btn btn-success mt-4 ml-2" style="margin-top: 24px; margin-left: 10px;"><i class="fa fa-plus"></i> Nouvelle vente</a>
+                    </div>
+                </div>
+
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>N° Vente</th>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Vendeur</th>
+                            <th>Articles</th>
+                            <th>Montant HT</th>
+                            <th>TVA</th>
+                            <th>Montant TTC</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vente in ventes %}
+                        <tr>
+                            <td><a href="{% url 'core:sale_detail' vente.id %}">{{ vente.numero }}</a></td>
+                            <td>{{ vente.date_vente|date:"d/m/Y H:i" }}</td>
+                            <td>{{ vente.client.nom|default:"Anonyme" }}</td>
+                            <td>{{ vente.vendeur.username }}</td>
+                            <td>{{ vente.lignes.count }} articles</td>
+                            <td>{{ vente.montant_ht }}€</td>
+                            <td>{{ vente.tva }}€</td>
+                            <td><strong>{{ vente.montant_ttc }}€</strong></td>
+                            <td>
+                                <span class="label label-{% if vente.statut == 'terminee' %}success{% elif vente.statut == 'en_cours' %}warning{% else %}danger{% endif %}">
+                                    {{ vente.get_statut_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{% url 'core:sale_detail' vente.id %}" class="btn btn-xs btn-info">
+                                        <i class="fa fa-eye"></i> Voir
+                                    </a>
+                                    {% if vente.statut == 'en_cours' %}
+                                    <button type="button" class="btn btn-xs btn-success" data-toggle="modal" data-target="#finaliserVente{{ vente.id }}">
+                                        <i class="fa fa-check"></i> Finaliser
+                                    </button>
+                                    {% endif %}
+                                    <button type="button" class="btn btn-xs btn-primary" data-toggle="modal" data-target="#imprimerFacture{{ vente.id }}">
+                                        <i class="fa fa-print"></i> Facture
+                                    </button>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown">
+                                            <i class="fa fa-file-text-o"></i> Reçu <span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu" role="menu">
+                                            <li><a href="{% url 'core:generate_receipt' format='thermal' pk=vente.id %}" target="_blank">Ticket de caisse</a></li>
+                                            <li><a href="{% url 'core:generate_receipt' format='a4' pk=vente.id %}" target="_blank">Facture A4/A5/A6</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center">Aucune vente trouvée</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2"><strong>Total: {{ total_ventes|default:"0" }} ventes</strong></td>
+                            <td colspan="8" class="text-right"><strong>CA Total: {{ ca_total|default:"0" }}€</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div><!-- /.box-body -->
+        </div><!-- /.box -->
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box box-info">
+                    <div class="box-header">
+                        <h3 class="box-title">Produits les plus vendus</h3>
+                        <div class="box-tools pull-right">
+                            <button class="btn btn-info btn-sm" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                            <button class="btn btn-info btn-sm" data-widget="remove"><i class="fa fa-times"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <ul class="products-list product-list-in-box">
+                            {% for produit in produits_populaires %}
+                            <li class="item">
+                                <div class="product-img">
+                                    {% if produit.image %}
+                                    <img src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+                                    {% else %}
+                                    <img src="{% static 'img/default-product.png' %}" alt="{{ produit.nom }}">
+                                    {% endif %}
+                                </div>
+                                <div class="product-info">
+                                    <a href="{% url 'core:produit_detail' produit.slug %}" class="product-title">{{ produit.nom }}</a>
+                                    <span class="product-description">
+                                        {{ produit.quantite_vendue }} unités vendues
+                                    </span>
+                                </div>
+                                <div class="product-price">
+                                    {{ produit.ca_produit }}€
+                                </div>
+                            </li><!-- /.item -->
+                            {% empty %}
+                            <li class="item">
+                                <div class="product-info">
+                                    <span class="product-description">Aucune donnée disponible</span>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="box box-warning">
+                    <div class="box-header">
+                        <h3 class="box-title">Vendeurs les plus performants</h3>
+                        <div class="box-tools pull-right">
+                            <button class="btn btn-warning btn-sm" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                            <button class="btn btn-warning btn-sm" data-widget="remove"><i class="fa fa-times"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <ul class="products-list product-list-in-box">
+                            {% for vendeur in vendeurs_performants %}
+                            <li class="item">
+                                <div class="product-img">
+                                    <img src="{% static 'img/avatar3.png' %}" alt="{{ vendeur.username }}">
+                                </div>
+                                <div class="product-info">
+                                    <a href="#" class="product-title">{{ vendeur.username }}</a>
+                                    <span class="product-description">
+                                        {{ vendeur.nombre_ventes }} ventes
+                                    </span>
+                                </div>
+                                <div class="product-price">
+                                    {{ vendeur.ca_vendeur }}€
+                                </div>
+                            </li><!-- /.item -->
+                            {% empty %}
+                            <li class="item">
+                                <div class="product-info">
+                                    <span class="product-description">Aucune donnée disponible</span>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section><!-- /.content -->
+</aside><!-- /.right-side -->
+
+<!-- Modal pour finaliser une vente -->
+{% for vente in ventes %}
+{% if vente.statut == 'en_cours' %}
+<div class="modal fade" id="finaliserVente{{ vente.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title">Finaliser la vente - {{ vente.numero }}</h4>
+            </div>
+            <form method="post" action="{% url 'core:finaliser_vente' vente.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir finaliser cette vente ?</p>
+                    <div class="form-group">
+                        <label>Mode de paiement</label>
+                        <select name="mode_paiement" class="form-control" required>
+                            <option value="">Sélectionner un mode de paiement</option>
+                            <option value="especes">Espèces</option>
+                            <option value="carte">Carte bancaire</option>
+                            <option value="cheque">Chèque</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Montant reçu</label>
+                        <input type="number" name="montant_recu" class="form-control" value="{{ vente.montant_ttc }}" step="0.01" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">Finaliser la vente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<!-- Modal pour imprimer facture -->
+{% for vente in ventes %}
+<div class="modal fade" id="imprimerFacture{{ vente.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title">Imprimer facture - {{ vente.numero }}</h4>
+            </div>
+            <div class="modal-body">
+                <p>Choisissez le format d'impression :</p>
+                <div class="form-group">
+                    <a href="{% url 'core:generate_receipt' format='a4' pk=vente.id %}" class="btn btn-primary btn-block" target="_blank">
+                        <i class="fa fa-print"></i> Facture A4/A5/A6 (PDF)
+                    </a>
+                </div>
+                <div class="form-group">
+                    <a href="{% url 'core:generate_receipt' format='thermal' pk=vente.id %}" class="btn btn-info btn-block" target="_blank">
+                        <i class="fa fa-print"></i> Ticket de caisse (PDF)
+                    </a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %} 

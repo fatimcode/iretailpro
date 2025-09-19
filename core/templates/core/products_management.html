@@ -1,0 +1,330 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Gestion des Produits
+            <small>Créer, modifier et supprimer vos produits</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li class="active">Gestion des Produits</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <!-- Info boxes -->
+        <div class="row">
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-aqua">
+                    <div class="inner">
+                        <h3>{{ total_produits }}</h3>
+                        <p>Total Produits</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-boxes"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-green">
+                    <div class="inner">
+                        <h3>{{ produits_actifs }}</h3>
+                        <p>Produits Actifs</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-yellow">
+                    <div class="inner">
+                        <h3>{{ produits_inactifs }}</h3>
+                        <p>Produits Inactifs</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-pause-circle"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box bg-red">
+                    <div class="inner">
+                        <h3>{{ produits_rupture }}</h3>
+                        <p>En Rupture</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Formulaire de création -->
+            <div class="col-md-4">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Créer un nouveau produit</h3>
+                    </div>
+                    <form method="post" class="form-horizontal">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="create">
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label for="nom" class="col-sm-4 control-label">Nom *</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="nom" name="nom" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="description" class="col-sm-4 control-label">Description</label>
+                                <div class="col-sm-8">
+                                    <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="prix" class="col-sm-4 control-label">Prix *</label>
+                                <div class="col-sm-8">
+                                    <input type="number" class="form-control" id="prix" name="prix" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="categorie" class="col-sm-4 control-label">Catégorie</label>
+                                <div class="col-sm-8">
+                                    <select class="form-control" id="categorie" name="categorie">
+                                        <option value="">Aucune catégorie</option>
+                                        {% for categorie in categories %}
+                                        <option value="{{ categorie.id }}">{{ categorie.nom }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="stock_initial" class="col-sm-4 control-label">Stock initial</label>
+                                <div class="col-sm-8">
+                                    <input type="number" class="form-control" id="stock_initial" name="stock_initial" min="0" value="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="reference" class="col-sm-4 control-label">Référence</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="reference" name="reference">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="box-footer">
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fa fa-plus"></i> Créer le produit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Liste des produits -->
+            <div class="col-md-8">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Liste des produits</h3>
+                        <div class="box-tools pull-right">
+                            <span class="label label-info">{{ total_produits }} produits</span>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        {% if produits %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Prix</th>
+                                        <th>Stock</th>
+                                        <th>Catégorie</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for produit in produits %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ produit.nom }}</strong>
+                                            {% if produit.reference %}
+                                            <br><small class="text-muted">Ref: {{ produit.reference }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ produit.prix }} €</td>
+                                        <td>
+                                            {% if produit.stock_actuel == 0 %}
+                                            <span class="label label-danger">Rupture</span>
+                                            {% elif produit.stock_actuel < 10 %}
+                                            <span class="label label-warning">{{ produit.stock_actuel }}</span>
+                                            {% else %}
+                                            <span class="label label-success">{{ produit.stock_actuel }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if produit.categorie %}
+                                            <span class="label label-info">{{ produit.categorie.nom }}</span>
+                                            {% else %}
+                                            <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if produit.actif %}
+                                            <span class="label label-success">Actif</span>
+                                            {% else %}
+                                            <span class="label label-default">Inactif</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-xs btn-info" 
+                                                        onclick="editProduct({{ produit.id }}, '{{ produit.nom }}', '{{ produit.description|escapejs }}', {{ produit.prix }}, {{ produit.categorie.id|default:'null' }}, {{ produit.stock_actuel }}, '{{ produit.reference|escapejs }}', {{ produit.actif|yesno:'true,false' }})">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-xs btn-danger" 
+                                                        onclick="deleteProduct({{ produit.id }}, '{{ produit.nom|escapejs }}')">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center">
+                            <i class="fa fa-boxes fa-3x text-muted"></i>
+                            <h4 class="text-muted">Aucun produit trouvé</h4>
+                            <p class="text-muted">Commencez par créer votre premier produit !</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal pour modifier un produit -->
+    <div class="modal fade" id="editProductModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="produit_id" id="edit_produit_id">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title">Modifier le produit</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="edit_nom">Nom *</label>
+                            <input type="text" class="form-control" id="edit_nom" name="nom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_description">Description</label>
+                            <textarea class="form-control" id="edit_description" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_prix">Prix *</label>
+                            <input type="number" class="form-control" id="edit_prix" name="prix" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_categorie">Catégorie</label>
+                            <select class="form-control" id="edit_categorie" name="categorie">
+                                <option value="">Aucune catégorie</option>
+                                {% for categorie in categories %}
+                                <option value="{{ categorie.id }}">{{ categorie.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_stock_actuel">Stock actuel</label>
+                            <input type="number" class="form-control" id="edit_stock_actuel" name="stock_actuel" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_reference">Référence</label>
+                            <input type="text" class="form-control" id="edit_reference" name="reference">
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox">
+                                <label>
+                                    <input type="checkbox" id="edit_actif" name="actif"> Produit actif
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation de suppression -->
+    <div class="modal fade" id="deleteProductModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="produit_id" id="delete_produit_id">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title">Confirmer la suppression</h4>
+                    </div>
+                    <div class="modal-body">
+                        <p>Êtes-vous sûr de vouloir supprimer le produit <strong id="delete_produit_nom"></strong> ?</p>
+                        <p class="text-danger">Cette action est irréversible !</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</aside>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editProduct(id, nom, description, prix, categorieId, stockActuel, reference, actif) {
+    document.getElementById('edit_produit_id').value = id;
+    document.getElementById('edit_nom').value = nom;
+    document.getElementById('edit_description').value = description;
+    document.getElementById('edit_prix').value = prix;
+    document.getElementById('edit_stock_actuel').value = stockActuel;
+    document.getElementById('edit_reference').value = reference;
+    document.getElementById('edit_actif').checked = actif;
+    
+    if (categorieId) {
+        document.getElementById('edit_categorie').value = categorieId;
+    } else {
+        document.getElementById('edit_categorie').value = '';
+    }
+    
+    $('#editProductModal').modal('show');
+}
+
+function deleteProduct(id, nom) {
+    document.getElementById('delete_produit_id').value = id;
+    document.getElementById('delete_produit_nom').textContent = nom;
+    $('#deleteProductModal').modal('show');
+}
+</script>
+{% endblock %} 

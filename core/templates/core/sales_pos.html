@@ -1,0 +1,268 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<!-- Right side column. Contains the navbar and content of the page -->
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Point de Vente (POS)
+            <small>Terminal de caisse</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li class="active">Point de Vente</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <!-- Left column - Product selection -->
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Sélection des produits</h3>
+                        <div class="box-tools pull-right">
+                            <div class="input-group">
+                                <input type="text" id="search-product" class="form-control" placeholder="Rechercher un produit...">
+                                <span class="input-group-btn">
+                                    <button class="btn btn-default" type="button"><i class="fa fa-search"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <div class="row" id="products-grid">
+                            {% for produit in produits %}
+                            <div class="col-md-3 col-sm-4 col-xs-6 product-item" data-product-id="{{ produit.id }}" data-product-name="{{ produit.nom }}" data-product-price="{{ produit.prix }}">
+                                <div class="box box-solid text-center" style="cursor: pointer; margin-bottom: 10px;">
+                                    <div class="box-body">
+                                        {% if produit.image %}
+                                        <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="img-responsive" style="max-height: 80px; margin: 0 auto;">
+                                        {% else %}
+                                        <img src="{% static 'img/no-image.png' %}" alt="Pas d'image" class="img-responsive" style="max-height: 80px; margin: 0 auto;">
+                                        {% endif %}
+                                        <h4 style="font-size: 14px; margin: 10px 0;">{{ produit.nom }}</h4>
+                                        <p class="text-primary" style="font-weight: bold; margin: 5px 0;">{{ produit.prix }} €</p>
+                                        <small class="text-muted">Stock: {{ produit.stock }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-md-12">
+                                <p class="text-center text-muted">Aucun produit disponible</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column - Cart -->
+            <div class="col-md-4">
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Panier de vente</h3>
+                        <div class="box-tools pull-right">
+                            <button class="btn btn-box-tool" id="clear-cart"><i class="fa fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <div id="cart-items">
+                            <!-- Cart items will be displayed here -->
+                            <p class="text-center text-muted">Aucun produit dans le panier</p>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="row">
+                            <div class="col-xs-6">
+                                <h4>Sous-total:</h4>
+                            </div>
+                            <div class="col-xs-6 text-right">
+                                <h4 id="subtotal">0.00 €</h4>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-xs-6">
+                                <h4>TVA (20%):</h4>
+                            </div>
+                            <div class="col-xs-6 text-right">
+                                <h4 id="tva">0.00 €</h4>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="row">
+                            <div class="col-xs-6">
+                                <h3>Total:</h3>
+                            </div>
+                            <div class="col-xs-6 text-right">
+                                <h3 id="total">0.00 €</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="box-footer">
+                        <button class="btn btn-success btn-lg btn-block" id="complete-sale" disabled>
+                            <i class="fa fa-check"></i> Finaliser la vente
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Payment methods -->
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Méthodes de paiement</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="form-group">
+                            <label>
+                                <input type="radio" name="payment_method" value="cash" checked> Espèces
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="radio" name="payment_method" value="card"> Carte bancaire
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="radio" name="payment_method" value="check"> Chèque
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- /.content -->
+</aside><!-- /.right-side -->
+
+<!-- Modal for sale completion -->
+<div class="modal fade" id="sale-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Finaliser la vente</h4>
+            </div>
+            <div class="modal-body">
+                <p>Vente terminée avec succès !</p>
+                <p>Montant total: <strong id="modal-total">0.00 €</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-primary" id="print-receipt">Imprimer le reçu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    let cart = [];
+    
+    // Add product to cart
+    $('.product-item').click(function() {
+        const productId = $(this).data('product-id');
+        const productName = $(this).data('product-name');
+        const productPrice = parseFloat($(this).data('product-price'));
+        
+        // Check if product already in cart
+        const existingItem = cart.find(item => item.id === productId);
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({
+                id: productId,
+                name: productName,
+                price: productPrice,
+                quantity: 1
+            });
+        }
+        
+        updateCartDisplay();
+    });
+    
+    // Clear cart
+    $('#clear-cart').click(function() {
+        cart = [];
+        updateCartDisplay();
+    });
+    
+    // Complete sale
+    $('#complete-sale').click(function() {
+        if (cart.length > 0) {
+            $('#modal-total').text($('#total').text());
+            $('#sale-modal').modal('show');
+            
+            // Clear cart after successful sale
+            cart = [];
+            updateCartDisplay();
+        }
+    });
+    
+    function updateCartDisplay() {
+        const cartContainer = $('#cart-items');
+        
+        if (cart.length === 0) {
+            cartContainer.html('<p class="text-center text-muted">Aucun produit dans le panier</p>');
+            $('#subtotal').text('0.00 €');
+            $('#tva').text('0.00 €');
+            $('#total').text('0.00 €');
+            $('#complete-sale').prop('disabled', true);
+            return;
+        }
+        
+        let cartHtml = '';
+        let subtotal = 0;
+        
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            subtotal += itemTotal;
+            
+            cartHtml += `
+                <div class="cart-item">
+                    <div class="row">
+                        <div class="col-xs-6">
+                            <strong>${item.name}</strong><br>
+                            <small>${item.price} € x ${item.quantity}</small>
+                        </div>
+                        <div class="col-xs-6 text-right">
+                            <strong>${itemTotal.toFixed(2)} €</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        cartContainer.html(cartHtml);
+        
+        const tva = subtotal * 0.20;
+        const total = subtotal + tva;
+        
+        $('#subtotal').text(subtotal.toFixed(2) + ' €');
+        $('#tva').text(tva.toFixed(2) + ' €');
+        $('#total').text(total.toFixed(2) + ' €');
+        $('#complete-sale').prop('disabled', false);
+    }
+    
+    // Search functionality
+    $('#search-product').on('keyup', function() {
+        const searchTerm = $(this).val().toLowerCase();
+        $('.product-item').each(function() {
+            const productName = $(this).data('product-name').toLowerCase();
+            if (productName.includes(searchTerm)) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+});
+</script>
+{% endblock %} 

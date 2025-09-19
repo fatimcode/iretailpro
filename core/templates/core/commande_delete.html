@@ -1,0 +1,143 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Supprimer la Commande #{{ pk }}</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:commandes_list' %}">Commandes</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:commande_detail' pk=pk %}">Détails</a></li>
+                        <li class="breadcrumb-item active">Supprimer</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card card-danger">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Confirmation de Suppression
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                <h5><i class="icon fas fa-exclamation-triangle"></i> Attention!</h5>
+                                Vous êtes sur le point de supprimer la commande #{{ pk }}. Cette action est irréversible.
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5>Détails de la commande:</h5>
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Numéro:</strong></td>
+                                            <td>#{{ pk }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Client:</strong></td>
+                                            <td>Client Exemple</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Date:</strong></td>
+                                            <td>2024-01-15</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Total:</strong></td>
+                                            <td>150.00 €</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Statut:</strong></td>
+                                            <td><span class="badge badge-success">Livrée</span></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5>Produits commandés:</h5>
+                                    <ul>
+                                        <li>Produit 1 - 2x 25.00 € = 50.00 €</li>
+                                        <li>Produit 3 - 2x 50.00 € = 100.00 €</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <h6><i class="icon fas fa-info"></i> Conséquences de la suppression:</h6>
+                                <ul>
+                                    <li>La commande sera définitivement supprimée de la base de données</li>
+                                    <li>Tous les détails associés seront perdus</li>
+                                    <li>Cette action ne peut pas être annulée</li>
+                                    <li>Les stocks ne seront pas affectés</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <form method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Confirmer la Suppression
+                                </button>
+                                <a href="{% url 'core:commande_detail' pk=pk %}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Annuler
+                                </a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Actions Alternatives</h3>
+                        </div>
+                        <div class="card-body">
+                            <p>Au lieu de supprimer, vous pouvez:</p>
+                            <ul>
+                                <li><a href="{% url 'core:commande_edit' pk=pk %}">Modifier la commande</a></li>
+                                <li>Changer le statut vers "Annulée"</li>
+                                <li>Archiver la commande</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Aide</h3>
+                        </div>
+                        <div class="card-body">
+                            <p>Si vous avez des questions sur cette action, contactez l'administrateur du système.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Confirmation supplémentaire
+    $('form').on('submit', function(e) {
+        if (!confirm('Êtes-vous absolument sûr de vouloir supprimer cette commande ? Cette action est irréversible.')) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+{% endblock %} 

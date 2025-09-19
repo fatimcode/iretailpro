@@ -1,0 +1,107 @@
+{% load static %}
+
+<style>
+/* Styles personnalisés pour améliorer le rendu */
+.product-card {
+    border-radius: 8px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+
+.product-img-wrapper:hover .product-main-img {
+    transform: scale(1.05);
+}
+
+.product-img-wrapper:hover .product-hover-img {
+    opacity: 1;
+}
+
+.product-img-wrapper:hover .product-overlay {
+    opacity: 1;
+}
+
+.nav-link {
+    position: relative;
+    padding: 10px 20px !important;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: #333 !important;
+}
+
+.nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 2px;
+    background-color: #333;
+}
+
+.card-title {
+    font-size: 0.95rem;
+    color: #333;
+}
+
+.card-text {
+    font-size: 0.85rem;
+}
+
+.btn-dark {
+    background-color: #333;
+    border-color: #333;
+    font-size: 0.8rem;
+    padding: 8px 16px;
+}
+
+.btn-dark:hover {
+    background-color: #000;
+    border-color: #000;
+}
+
+.badge {
+    font-size: 0.7rem;
+    padding: 4px 8px;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .col-md-4 {
+        margin-bottom: 2rem;
+    }
+    
+    .nav-item {
+        margin: 0 1rem !important;
+    }
+    
+    .product-img-wrapper img {
+        height: 300px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .nav-item {
+        margin: 0 0.5rem !important;
+    }
+    
+    .nav-link {
+        padding: 8px 12px !important;
+        font-size: 0.85rem;
+    }
+    
+    .product-img-wrapper img {
+        height: 250px !important;
+    }
+}
+</style>

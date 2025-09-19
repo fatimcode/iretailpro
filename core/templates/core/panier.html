@@ -1,0 +1,158 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Mon Panier
+            <small>Gérez vos articles</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li class="active">Panier</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Articles dans votre panier</h3>
+                    </div>
+                    <div class="box-body">
+                        {% if panier %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Produit</th>
+                                            <th>Prix unitaire</th>
+                                            <th>Quantité</th>
+                                            <th>Total</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in panier %}
+                                        <tr>
+                                            <td>
+                                                <div class="media">
+                                                    <div class="media-left">
+                                                        {% if item.produit.image %}
+                                                            <img src="{{ item.produit.image.url }}" alt="{{ item.produit.nom }}" style="width: 50px; height: 50px; object-fit: cover;">
+                                                        {% else %}
+                                                            <img src="{% static 'img/default-product.png' %}" alt="{{ item.produit.nom }}" style="width: 50px; height: 50px; object-fit: cover;">
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="media-body">
+                                                        <h4 class="media-heading">{{ item.produit.nom }}</h4>
+                                                        <small>{{ item.produit.description|truncatewords:10 }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>{{ item.produit.prix }} €</td>
+                                            <td>
+                                                <div class="input-group" style="width: 120px;">
+                                                    <span class="input-group-btn">
+                                                        <button class="btn btn-default btn-sm" type="button" onclick="updateQuantity('{{ item.produit.id }}', -1)">-</button>
+                                                    </span>
+                                                    <input type="text" class="form-control text-center" value="{{ item.quantite }}" readonly>
+                                                    <span class="input-group-btn">
+                                                        <button class="btn btn-default btn-sm" type="button" onclick="updateQuantity('{{ item.produit.id }}', 1)">+</button>
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td><strong>{{ item.total }} €</strong></td>
+                                            <td>
+                                                <button class="btn btn-danger btn-sm" onclick="removeFromCart('{{ item.produit.id }}')">
+                                                    <i class="fa fa-trash"></i> Supprimer
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="well">
+                                        <h4>Résumé de la commande</h4>
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td>Sous-total :</td>
+                                                <td class="text-right">{{ total }} €</td>
+                                            </tr>
+                                            <tr>
+                                                <td>TVA (20%) :</td>
+                                                <td class="text-right">{{ tva }} €</td>
+                                            </tr>
+                                            <tr class="active">
+                                                <td><strong>Total TTC :</strong></td>
+                                                <td class="text-right"><strong>{{ total_ttc }} €</strong></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="well">
+                                        <h4>Actions</h4>
+                                        <div class="btn-group-vertical btn-block">
+                                            <a href="{% url 'core:creer_checkout' %}" class="btn btn-success btn-lg">
+                                                <i class="fa fa-credit-card"></i> Procéder au paiement
+                                            </a>
+                                            <a href="{% url 'core:dashboard' %}" class="btn btn-default">
+                                                <i class="fa fa-shopping-cart"></i> Continuer les achats
+                                            </a>
+                                            <button class="btn btn-warning" onclick="clearCart()">
+                                                <i class="fa fa-trash"></i> Vider le panier
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center">
+                                <i class="fa fa-shopping-cart fa-5x text-muted"></i>
+                                <h3>Votre panier est vide</h3>
+                                <p class="text-muted">Ajoutez des produits à votre panier pour commencer vos achats.</p>
+                                <a href="{% url 'core:dashboard' %}" class="btn btn-primary btn-lg">
+                                    <i class="fa fa-shopping-cart"></i> Découvrir nos produits
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+
+<script>
+function updateQuantity(productId, change) {
+    // Cette fonction mettrait à jour la quantité via AJAX
+    console.log('Mise à jour quantité pour produit', productId, 'changement:', change);
+    // Ici vous pourriez ajouter une requête AJAX pour mettre à jour la quantité
+}
+
+function removeFromCart(productId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cet article du panier ?')) {
+        // Cette fonction supprimerait l'article via AJAX
+        console.log('Suppression du produit', productId);
+        // Ici vous pourriez ajouter une requête AJAX pour supprimer l'article
+    }
+}
+
+function clearCart() {
+    if (confirm('Êtes-vous sûr de vouloir vider complètement votre panier ?')) {
+        // Cette fonction viderait le panier via AJAX
+        console.log('Vidage du panier');
+        // Ici vous pourriez ajouter une requête AJAX pour vider le panier
+    }
+}
+</script>
+{% endblock %} 

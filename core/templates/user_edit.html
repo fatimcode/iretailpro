@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<aside class="right-side">
+    <section class="content-header">
+        <h1>Modifier Utilisateur<small>{{ user_obj.get_full_name }}</small></h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Tableau de bord</a></li>
+            <li><a href="{% url 'core:users_list' %}">Utilisateurs</a></li>
+            <li><a href="{% url 'core:user_detail' user_obj.pk %}">Détails</a></li>
+            <li class="active">Modifier</li>
+        </ol>
+    </section>
+    <section class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Modifier les informations de l'utilisateur</h3>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="box-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="last_name">Nom</label>
+                                        <input type="text" class="form-control" id="last_name" name="last_name" value="{{ user_obj.last_name }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="first_name">Prénom</label>
+                                        <input type="text" class="form-control" id="first_name" name="first_name" value="{{ user_obj.first_name }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="email">Email</label>
+                                        <input type="email" class="form-control" id="email" name="email" value="{{ user_obj.email }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="role">Rôle</label>
+                                        <input type="text" class="form-control" id="role" name="role" value="{{ user_obj.role }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="is_active">Statut</label>
+                                <select class="form-control" id="is_active" name="is_active">
+                                    <option value="1" {% if user_obj.is_active %}selected{% endif %}>Actif</option>
+                                    <option value="0" {% if not user_obj.is_active %}selected{% endif %}>Inactif</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="box-footer">
+                            <button type="submit" class="btn btn-warning">Mettre à jour</button>
+                            <a href="{% url 'core:user_detail' user_obj.pk %}" class="btn btn-default">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %} 

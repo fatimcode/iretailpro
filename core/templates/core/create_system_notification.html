@@ -1,0 +1,119 @@
+{% extends "core/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<aside class="right-side">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <h1>
+            Créer une Notification Système
+            <small>Envoyer une notification à tous les utilisateurs</small>
+        </h1>
+        <ol class="breadcrumb">
+            <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
+            <li><a href="{% url 'core:notifications_list' %}">Notifications</a></li>
+            <li class="active">Créer Système</li>
+        </ol>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Nouvelle Notification Système</h3>
+                    </div>
+                    <form method="post" class="form-horizontal">
+                        {% csrf_token %}
+                        <div class="box-body">
+                            <!-- Titre -->
+                            <div class="form-group">
+                                <label for="titre" class="col-sm-3 control-label">Titre *</label>
+                                <div class="col-sm-9">
+                                    <input type="text" class="form-control" id="titre" name="titre" required 
+                                           placeholder="Ex: Maintenance programmée">
+                                </div>
+                            </div>
+
+                            <!-- Message -->
+                            <div class="form-group">
+                                <label for="message" class="col-sm-3 control-label">Message *</label>
+                                <div class="col-sm-9">
+                                    <textarea class="form-control" id="message" name="message" rows="4" required
+                                              placeholder="Contenu détaillé de la notification"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Type -->
+                            <div class="form-group">
+                                <label for="type" class="col-sm-3 control-label">Type</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control" id="type" name="type">
+                                        <option value="commande">Commande</option>
+                                        <option value="stock">Stock</option>
+                                        <option value="paiement">Paiement</option>
+                                        <option value="livraison">Livraison</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Destinataires -->
+                            <div class="form-group">
+                                <label for="destinataires" class="col-sm-3 control-label">Destinataires</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control" id="destinataires" name="destinataires">
+                                        <option value="all">Tous les utilisateurs</option>
+                                        <option value="staff">Administrateurs uniquement</option>
+                                        <option value="clients">Clients uniquement</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="box-footer">
+                            <a href="{% url 'core:notifications_list' %}" class="btn btn-default">
+                                <i class="fa fa-arrow-left"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary pull-right">
+                                <i class="fa fa-send"></i> Envoyer la Notification
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Aide -->
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Aide</h3>
+                    </div>
+                    <div class="box-body">
+                        <h5><i class="fa fa-info-circle"></i> Types de notifications</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Commande:</strong> Notifications liées aux commandes</li>
+                            <li><strong>Stock:</strong> Alertes de stock</li>
+                            <li><strong>Paiement:</strong> Notifications de paiement</li>
+                            <li><strong>Livraison:</strong> Mises à jour de livraison</li>
+                        </ul>
+
+                        <h5><i class="fa fa-users"></i> Destinataires</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Tous:</strong> Tous les utilisateurs actifs</li>
+                            <li><strong>Administrateurs:</strong> Staff uniquement</li>
+                            <li><strong>Clients:</strong> Utilisateurs non-staff</li>
+                        </ul>
+
+                        <div class="alert alert-warning">
+                            <i class="fa fa-warning"></i>
+                            <strong>Attention:</strong> Cette notification sera envoyée immédiatement à tous les destinataires sélectionnés.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</aside>
+{% endblock %}
