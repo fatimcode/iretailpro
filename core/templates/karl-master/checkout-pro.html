@@ -504,7 +504,8 @@
     <!-- Checkout Content -->
     <section class="checkout-section">
         <div class="container">
-            <form id="checkoutForm">
+            <form id="checkoutForm" method="post">
+                {% csrf_token %}
                 <div class="row">
                     <div class="col-lg-8">
                         <!-- Shipping Information -->
@@ -579,25 +580,54 @@
                                 <h3 class="step-title">Mode de paiement</h3>
                             </div>
                             
-                            <div class="payment-method active" onclick="selectPayment('card')">
+                            <div class="payment-method active" onclick="selectPayment(event, 'card')">
                                 <input type="radio" name="payment_method" value="card" checked>
                                 <i class="fas fa-credit-card payment-icon"></i>
                                 <strong>Carte bancaire</strong>
                                 <p class="mb-0 text-muted">Visa, Mastercard, American Express</p>
                             </div>
                             
-                            <div class="payment-method" onclick="selectPayment('paypal')">
+                            <div class="payment-method" onclick="selectPayment(event, 'paypal')">
                                 <input type="radio" name="payment_method" value="paypal">
                                 <i class="fab fa-paypal payment-icon"></i>
                                 <strong>PayPal</strong>
                                 <p class="mb-0 text-muted">Paiement sécurisé avec PayPal</p>
                             </div>
                             
-                            <div class="payment-method" onclick="selectPayment('apple')">
+                            <div class="payment-method" onclick="selectPayment(event, 'apple')">
                                 <input type="radio" name="payment_method" value="apple">
                                 <i class="fab fa-apple payment-icon"></i>
                                 <strong>Apple Pay</strong>
                                 <p class="mb-0 text-muted">Paiement rapide et sécurisé</p>
+                            </div>
+
+                            <!-- Mobile Money Methods -->
+                            <div class="payment-method" onclick="selectPayment(event, 'wave')">
+                                <input type="radio" name="payment_method" value="wave">
+                                <i class="fas fa-signal payment-icon"></i>
+                                <strong>Wave</strong>
+                                <p class="mb-0 text-muted">Paiement mobile par Wave</p>
+                            </div>
+
+                            <div class="payment-method" onclick="selectPayment(event, 'orange')">
+                                <input type="radio" name="payment_method" value="orange">
+                                <i class="fas fa-mobile-alt payment-icon"></i>
+                                <strong>Orange Money</strong>
+                                <p class="mb-0 text-muted">Paiement mobile Orange Money</p>
+                            </div>
+
+                            <div class="payment-method" onclick="selectPayment(event, 'mtn')">
+                                <input type="radio" name="payment_method" value="mtn">
+                                <i class="fas fa-mobile payment-icon"></i>
+                                <strong>MTN Mobile Money</strong>
+                                <p class="mb-0 text-muted">Paiement mobile MTN</p>
+                            </div>
+
+                            <div class="payment-method" onclick="selectPayment(event, 'moov')">
+                                <input type="radio" name="payment_method" value="moov">
+                                <i class="fas fa-sim-card payment-icon"></i>
+                                <strong>Moov Money</strong>
+                                <p class="mb-0 text-muted">Paiement mobile Moov</p>
                             </div>
 
                             <!-- Card Details (shown when card is selected) -->
@@ -625,6 +655,22 @@
                                 <div class="form-group">
                                     <label class="form-label">Nom sur la carte *</label>
                                     <input type="text" class="form-control" name="card_name" placeholder="Jean Dupont">
+                                </div>
+                            </div>
+
+                            <!-- Mobile Money Details (shown when mobile money is selected) -->
+                            <div id="mobileMoneyDetails" class="mt-3" style="display:none;">
+                                <div class="form-group">
+                                    <label class="form-label">Numéro <span id="mmOperatorLabel">Mobile Money</span> *</label>
+                                    <input type="tel" class="form-control" name="mm_phone" placeholder="Ex: 0700000000">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Nom du titulaire (facultatif)</label>
+                                    <input type="text" class="form-control" name="mm_name" placeholder="Nom du titulaire du compte">
+                                </div>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Vous recevrez une demande de validation sur votre téléphone pour confirmer le paiement.
                                 </div>
                             </div>
                         </div>
@@ -692,44 +738,72 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
-        function selectPayment(method) {
+        function selectPayment(event, method) {
             // Remove active class from all payment methods
             document.querySelectorAll('.payment-method').forEach(el => {
                 el.classList.remove('active');
             });
-            
+
             // Add active class to selected method
-            event.currentTarget.classList.add('active');
-            
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            }
+
             // Check the radio button
-            document.querySelector(`input[value="${method}"]`).checked = true;
-            
-            // Show/hide card details
+            const radio = document.querySelector(`input[value="${method}"]`);
+            if (radio) radio.checked = true;
+
+            // Toggle sections
             const cardDetails = document.getElementById('cardDetails');
-            if (method === 'card') {
-                cardDetails.style.display = 'block';
-            } else {
-                cardDetails.style.display = 'none';
+            const mmDetails = document.getElementById('mobileMoneyDetails');
+            const mmLabel = document.getElementById('mmOperatorLabel');
+            const mmPhone = document.querySelector('input[name="mm_phone"]');
+
+            const isCard = method === 'card';
+            const isMobileMoney = ['wave','orange','mtn','moov'].includes(method);
+
+            cardDetails.style.display = isCard ? 'block' : 'none';
+            mmDetails.style.display = isMobileMoney ? 'block' : 'none';
+
+            if (isMobileMoney) {
+                // Customize label and placeholder per operator
+                let label = 'Mobile Money';
+                let placeholder = 'Ex: 0700000000';
+
+                switch (method) {
+                    case 'wave':
+                        label = 'Wave';
+                        placeholder = 'Ex: 07XXXXXXXX';
+                        break;
+                    case 'orange':
+                        label = 'Orange Money';
+                        placeholder = 'Ex: 07XXXXXXXX';
+                        break;
+                    case 'mtn':
+                        label = 'MTN MoMo';
+                        placeholder = 'Ex: 05XXXXXXXX';
+                        break;
+                    case 'moov':
+                        label = 'Moov Money';
+                        placeholder = 'Ex: 01XXXXXXXX';
+                        break;
+                }
+                if (mmLabel) mmLabel.textContent = label;
+                if (mmPhone) mmPhone.placeholder = placeholder;
             }
         }
-        
-        // Form submission
-        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            // Simulate processing
-            const submitBtn = document.querySelector('.btn-primary-custom');
-            const originalText = submitBtn.innerHTML;
-            
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Traitement en cours...';
-            submitBtn.disabled = true;
-            
-            setTimeout(() => {
-                alert('Commande validée avec succès !');
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
-            }, 2000);
+
+        // Ensure correct initial state on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const checked = document.querySelector('input[name="payment_method"]:checked');
+            if (checked) {
+                selectPayment(null, checked.value);
+            } else {
+                selectPayment(null, 'card');
+            }
         });
+        
+        // Le formulaire est désormais envoyé au serveur (pas de bloquage JS)
         
         // Format card number
         document.querySelector('input[name="card_number"]')?.addEventListener('input', function(e) {

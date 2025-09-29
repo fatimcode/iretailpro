@@ -189,10 +189,16 @@ MESSAGE_TAGS = {
 }
 
 # Configuration des emails
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'  # ou votre serveur SMTP
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'votre_email@gmail.com'  # Remplacez par votre email
-EMAIL_HOST_PASSWORD = 'votre_mot_de_passe_app'  # Remplacez par votre mot de passe
-DEFAULT_FROM_EMAIL = 'votre_email@gmail.com'  # Remplacez par votre email
+# En développement, utiliser la console pour visualiser les emails dans le terminal
+if DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    DEFAULT_FROM_EMAIL = 'noreply@iretailpro.local'
+else:
+    # Production: SMTP réel
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = 'smtp.gmail.com'  # ou votre serveur SMTP
+    EMAIL_PORT = 587
+    EMAIL_USE_TLS = True
+    EMAIL_HOST_USER = 'votre_email@gmail.com'  # Remplacez par votre email
+    EMAIL_HOST_PASSWORD = 'votre_mot_de_passe_app'  # Remplacez par votre mot de passe
+    DEFAULT_FROM_EMAIL = EMAIL_HOST_USER

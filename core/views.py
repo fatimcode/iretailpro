@@ -7,7 +7,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.contrib.auth import views as auth_views
 from django.core.paginator import Paginator
-from .decorators import admin_required
+from .decorators import admin_required, vendeur_required
 from django.db.models import Q, Sum, Count
 from django.utils import timezone
 from datetime import datetime, timedelta
@@ -73,71 +73,7 @@ def karl_index(request):
     produits = Produit.objects.filter(actif=True)[:12]
     categories = Categorie.objects.all()
     
-    # Si aucun produit en base, créer des données de démo
-    if not produits:
-        from django.utils import timezone
-        
-        class ProduitDemo:
-            def __init__(self, id, nom, description, prix, image_name, categorie_nom, category='homme', product_type='vetements'):
-                self.id = id
-                self.nom = nom
-                self.description = description
-                self.prix = prix
-                self.image_name = image_name
-                # Créer une classe Categorie dynamique sans conflit avec type()
-                CategorieClass = type('Categorie', (), {'nom': categorie_nom, 'id': id})
-                self.categorie = CategorieClass()
-                self.category = category
-                self.type = product_type
-        
-        produits_demo = [
-            # Homme
-            ProduitDemo(1, 'Chemise Homme Premium', 'Chemise élégante en coton premium', 79.90, 'product-1.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(2, 'Costume Homme Classique', 'Costume 2 pièces élégant', 299.90, 'product-2.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(3, 'Polo Homme Sport', 'Polo respirant et moderne', 59.90, 'product-3.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(4, 'Chaussures Homme Cuir', 'Chaussures en cuir véritable', 149.90, 'product-4.jpg', 'Chaussures Homme', 'homme', 'chaussures'),
-            ProduitDemo(5, 'Baskets Homme Sport', 'Baskets confortables et stylées', 129.90, 'product-5.jpg', 'Chaussures Homme', 'homme', 'chaussures'),
-            ProduitDemo(6, 'Montre Homme Élégante', 'Montre avec bracelet cuir', 199.90, 'product-6.jpg', 'Accessoires Homme', 'homme', 'accessoires'),
-            
-            # Femme
-            ProduitDemo(7, 'Robe Femme Élégante', 'Robe de soirée moderne', 129.90, 'product-7.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(8, 'Blouse Femme Chic', 'Blouse en soie naturelle', 89.90, 'product-8.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(9, 'Jupe Femme Tendance', 'Jupe moderne et confortable', 69.90, 'product-9.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(10, 'Escarpins Femme', 'Escarpins confortables et élégants', 119.90, 'product-10.jpg', 'Chaussures Femme', 'femme', 'chaussures'),
-            ProduitDemo(11, 'Sandales Femme', 'Sandales d\'été élégantes', 79.90, 'product-11.jpg', 'Chaussures Femme', 'femme', 'chaussures'),
-            ProduitDemo(12, 'Sac à Main Cuir', 'Sac à main en cuir premium', 179.90, 'product-12.jpg', 'Accessoires Femme', 'femme', 'accessoires'),
-            
-            # Enfant
-            ProduitDemo(13, 'T-shirt Enfant Coloré', 'T-shirt amusant pour enfants', 29.90, 'product-1.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(14, 'Pantalon Enfant Confort', 'Pantalon confortable pour jouer', 39.90, 'product-2.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(15, 'Robe Enfant Princesse', 'Robe colorée pour petite fille', 49.90, 'product-3.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(16, 'Baskets Enfant', 'Baskets colorées et résistantes', 59.90, 'product-4.jpg', 'Chaussures Enfant', 'enfant', 'chaussures'),
-            ProduitDemo(17, 'Sandales Enfant', 'Sandales d\'été pour enfants', 39.90, 'product-5.jpg', 'Chaussures Enfant', 'enfant', 'chaussures'),
-            ProduitDemo(18, 'Sac à Dos Enfant', 'Sac à dos ludique et pratique', 49.90, 'product-6.jpg', 'Accessoires Enfant', 'enfant', 'accessoires'),
-        ]
-        
-        # Toujours afficher les 12 premiers produits pour la page d'accueil
-        produits = produits_demo[:12]
-    
-    # Si aucune catégorie en base, créer des données de démo
-    if not categories:
-        class CategorieDemo:
-            def __init__(self, id, nom):
-                self.id = id
-                self.nom = nom
-        
-        categories_demo = [
-            CategorieDemo(1, 'Mode Homme'),
-            CategorieDemo(2, 'Chaussures Homme'),
-            CategorieDemo(3, 'Accessoires Homme'),
-            CategorieDemo(4, 'Mode Femme'),
-            CategorieDemo(5, 'Chaussures Femme'),
-            CategorieDemo(6, 'Accessoires Femme'),
-            CategorieDemo(7, 'Mode Enfant'),
-            CategorieDemo(8, 'Chaussures Enfant'),
-            CategorieDemo(9, 'Accessoires Enfant'),
-        ]
-        categories = categories_demo
+    # Pas de données de démo: si vide, la page affichera un état vide
     
     context = {
         'produits': produits,
@@ -301,7 +237,18 @@ def get_cart_count(request):
     from django.http import JsonResponse
     
     panier = request.session.get('panier', {})
-    total_items = sum(panier.values())
+    # Purger les IDs qui ne correspondent à aucun produit réel
+    panier_filtre = {}
+    for pid, qty in panier.items():
+        try:
+            if Produit.objects.filter(id=int(pid), actif=True).exists():
+                panier_filtre[pid] = qty
+        except Exception:
+            continue
+    if panier_filtre != panier:
+        request.session['panier'] = panier_filtre
+        request.session.modified = True
+    total_items = sum(panier_filtre.values())
     
     return JsonResponse({
         'success': True,
@@ -317,59 +264,7 @@ def karl_shop(request):
     category_filter = request.GET.get('category')
     subcategory_filter = request.GET.get('subcategory')
     
-    # Si aucun produit en base, créer des données de démo avec images existantes
-    if not produits:
-        class ProduitDemo:
-            def __init__(self, id, nom, description, prix, image_name, categorie_nom, category='homme', product_type='vetements'):
-                self.id = id
-                self.nom = nom
-                self.description = description
-                self.prix = prix
-                self.image_name = image_name
-                # Créer une classe Categorie dynamique sans conflit avec type()
-                CategorieClass = type('Categorie', (), {'nom': categorie_nom, 'id': id})
-                self.categorie = CategorieClass()
-                self.category = category
-                self.type = product_type
-        
-        produits_demo = [
-            # Homme
-            ProduitDemo(1, 'Chemise Homme Premium', 'Chemise élégante en coton premium', 79.90, 'product-1.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(2, 'Costume Homme Classique', 'Costume 2 pièces élégant', 299.90, 'product-2.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(3, 'Polo Homme Sport', 'Polo respirant et moderne', 59.90, 'product-3.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(4, 'Chaussures Homme Cuir', 'Chaussures en cuir véritable', 149.90, 'product-4.jpg', 'Chaussures Homme', 'homme', 'chaussures'),
-            ProduitDemo(5, 'Baskets Homme Sport', 'Baskets confortables et stylées', 129.90, 'product-5.jpg', 'Chaussures Homme', 'homme', 'chaussures'),
-            ProduitDemo(6, 'Montre Homme Élégante', 'Montre avec bracelet cuir', 199.90, 'product-6.jpg', 'Accessoires Homme', 'homme', 'accessoires'),
-            
-            # Femme
-            ProduitDemo(7, 'Robe Femme Élégante', 'Robe de soirée moderne', 129.90, 'product-7.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(8, 'Blouse Femme Chic', 'Blouse en soie naturelle', 89.90, 'product-8.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(9, 'Jupe Femme Tendance', 'Jupe moderne et confortable', 69.90, 'product-9.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(10, 'Escarpins Femme', 'Escarpins confortables et élégants', 119.90, 'product-10.jpg', 'Chaussures Femme', 'femme', 'chaussures'),
-            ProduitDemo(11, 'Sandales Femme', 'Sandales d\'été élégantes', 79.90, 'product-11.jpg', 'Chaussures Femme', 'femme', 'chaussures'),
-            ProduitDemo(12, 'Sac à Main Cuir', 'Sac à main en cuir premium', 179.90, 'product-12.jpg', 'Accessoires Femme', 'femme', 'accessoires'),
-            
-            # Enfant
-            ProduitDemo(13, 'T-shirt Enfant Coloré', 'T-shirt amusant pour enfants', 29.90, 'product-1.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(14, 'Pantalon Enfant Confort', 'Pantalon confortable pour jouer', 39.90, 'product-2.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(15, 'Robe Enfant Princesse', 'Robe colorée pour petite fille', 49.90, 'product-3.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(16, 'Baskets Enfant', 'Baskets colorées et résistantes', 59.90, 'product-4.jpg', 'Chaussures Enfant', 'enfant', 'chaussures'),
-            ProduitDemo(17, 'Sandales Enfant', 'Sandales d\'été pour enfants', 39.90, 'product-5.jpg', 'Chaussures Enfant', 'enfant', 'chaussures'),
-            ProduitDemo(18, 'Sac à Dos Enfant', 'Sac à dos ludique et pratique', 49.90, 'product-6.jpg', 'Accessoires Enfant', 'enfant', 'accessoires'),
-        ]
-        
-        # Filtrer les produits selon les critères
-        if category_filter or subcategory_filter:
-            produits_filtres = []
-            for produit in produits_demo:
-                if category_filter and produit.category != category_filter:
-                    continue
-                if subcategory_filter and produit.type != subcategory_filter:
-                    continue
-                produits_filtres.append(produit)
-            produits = produits_filtres
-        else:
-            produits = produits_demo
+    # Pas de données de démo: si vide, la page affichera un état vide
     
     context = {
         'produits': produits,
@@ -378,54 +273,29 @@ def karl_shop(request):
     return render(request, 'karl-master/shop-pro-enhanced.html', context)
 
 def karl_product_details(request, product_id):
-    """Vue pour la page détails produit du template Karl-Master"""
+    """Vue pour la page détails produit du template Karl-Master.
+    Corrige la dépendance à un champ 'categorie' inexistant sur Produit
+    en calculant prudemment les produits similaires.
+    """
+    produit = get_object_or_404(Produit, id=product_id, actif=True)
+
+    # Calculer des produits similaires de manière sûre
     try:
-        produit = get_object_or_404(Produit, id=product_id, actif=True)
-        produits_similaires = Produit.objects.filter(
-            categorie=produit.categorie, 
-            actif=True
-        ).exclude(id=product_id)[:4]
-        
-        context = {
-            'produit': produit,
-            'produits_similaires': produits_similaires,
-        }
-    except:
-        # Si aucun produit trouvé, créer des produits fictifs pour la démo
-        from django.utils import timezone
-        
-        class ProduitDemo:
-            def __init__(self, id, nom, description, prix, image_name):
-                self.id = id
-                self.nom = nom
-                self.description = description
-                self.prix = prix
-                self.image_name = image_name
-                self.actif = True
-                self.date_creation = timezone.now()
-                self.stock_actuel = 10
-                self.reference = f"REF-{id:04d}"
-        
-        produit_demo = ProduitDemo(
-            id=product_id,
-            nom='Chemise Homme Classique Premium',
-            description='Chemise élégante en coton 100% premium pour homme. Coupe moderne et confortable, parfaite pour le bureau ou les occasions spéciales. Disponible en plusieurs tailles.',
-            prix=79.90,
-            image_name='product-1.jpg'
-        )
-        
-        produits_similaires = [
-            ProduitDemo(2, 'Polo Homme Sport', 'Polo moderne en coton respirant', 59.90, 'product-2.jpg'),
-            ProduitDemo(3, 'Veste Homme Élégante', 'Veste business premium', 149.90, 'product-3.jpg'),
-            ProduitDemo(4, 'Chaussures Cuir', 'Chaussures en cuir véritable', 129.90, 'product-4.jpg'),
-            ProduitDemo(5, 'Pantalon Chino', 'Pantalon chino moderne', 69.90, 'product-5.jpg'),
-        ]
-        
-        context = {
-            'produit': produit_demo,
-            'produits_similaires': produits_similaires,
-        }
-    
+        if hasattr(produit, 'categorie') and produit.categorie is not None:
+            produits_similaires = Produit.objects.filter(
+                actif=True
+            ).exclude(id=product_id)[:4]
+        else:
+            # Pas de champ categorie sur le modèle Produit, on prend d'autres produits actifs
+            produits_similaires = Produit.objects.filter(actif=True).exclude(id=product_id)[:4]
+    except Exception:
+        produits_similaires = Produit.objects.filter(actif=True).exclude(id=product_id)[:4]
+
+    context = {
+        'produit': produit,
+        'produits_similaires': produits_similaires,
+    }
+
     return render(request, 'karl-master/product-details-pro.html', context)
 
 def karl_index_old(request):
@@ -437,68 +307,13 @@ def karl_index_old(request):
     return render(request, 'core/karl_index.html', context)
 
 def karl_shop(request):
-    """Vue pour la page boutique du template Karl-Master"""
+    """Vue pour la page boutique du template Karl-Master (version propre sans démo)."""
     produits = Produit.objects.filter(actif=True)
     categories = Categorie.objects.all()
-    
-    # Filtrage par catégorie et sous-catégorie
-    category_filter = request.GET.get('category')
-    subcategory_filter = request.GET.get('subcategory')
-    
-    # Si aucun produit en base, créer des données de démo avec images existantes
-    if not produits:
-        class ProduitDemo:
-            def __init__(self, id, nom, description, prix, image_name, categorie_nom, category='homme', product_type='vetements'):
-                self.id = id
-                self.nom = nom
-                self.description = description
-                self.prix = prix
-                self.image_name = image_name
-                # Créer une classe Categorie dynamique sans conflit avec type()
-                CategorieClass = type('Categorie', (), {'nom': categorie_nom, 'id': id})
-                self.categorie = CategorieClass()
-                self.category = category
-                self.type = product_type
-        
-        produits_demo = [
-            # Homme
-            ProduitDemo(1, 'Chemise Homme Premium', 'Chemise élégante en coton premium', 79.90, 'product-1.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(2, 'Costume Homme Classique', 'Costume 2 pièces élégant', 299.90, 'product-2.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(3, 'Polo Homme Sport', 'Polo respirant et moderne', 59.90, 'product-3.jpg', 'Mode Homme', 'homme', 'vetements'),
-            ProduitDemo(4, 'Chaussures Homme Cuir', 'Chaussures en cuir véritable', 149.90, 'product-4.jpg', 'Chaussures Homme', 'homme', 'chaussures'),
-            ProduitDemo(5, 'Baskets Homme Sport', 'Baskets confortables et stylées', 129.90, 'product-5.jpg', 'Chaussures Homme', 'homme', 'chaussures'),
-            ProduitDemo(6, 'Montre Homme Élégante', 'Montre avec bracelet cuir', 199.90, 'product-6.jpg', 'Accessoires Homme', 'homme', 'accessoires'),
-            
-            # Femme
-            ProduitDemo(7, 'Robe Femme Élégante', 'Robe de soirée moderne', 129.90, 'product-7.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(8, 'Blouse Femme Chic', 'Blouse en soie naturelle', 89.90, 'product-8.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(9, 'Jupe Femme Tendance', 'Jupe moderne et confortable', 69.90, 'product-9.jpg', 'Mode Femme', 'femme', 'vetements'),
-            ProduitDemo(10, 'Escarpins Femme', 'Escarpins confortables et élégants', 119.90, 'product-10.jpg', 'Chaussures Femme', 'femme', 'chaussures'),
-            ProduitDemo(11, 'Sandales Femme', 'Sandales d\'été élégantes', 79.90, 'product-11.jpg', 'Chaussures Femme', 'femme', 'chaussures'),
-            ProduitDemo(12, 'Sac à Main Cuir', 'Sac à main en cuir premium', 179.90, 'product-12.jpg', 'Accessoires Femme', 'femme', 'accessoires'),
-            
-            # Enfant
-            ProduitDemo(13, 'T-shirt Enfant Coloré', 'T-shirt amusant pour enfants', 29.90, 'product-1.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(14, 'Pantalon Enfant Confort', 'Pantalon confortable pour jouer', 39.90, 'product-2.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(15, 'Robe Enfant Princesse', 'Robe colorée pour petite fille', 49.90, 'product-3.jpg', 'Mode Enfant', 'enfant', 'vetements'),
-            ProduitDemo(16, 'Baskets Enfant', 'Baskets colorées et résistantes', 59.90, 'product-4.jpg', 'Chaussures Enfant', 'enfant', 'chaussures'),
-            ProduitDemo(17, 'Sandales Enfant', 'Sandales d\'été pour enfants', 39.90, 'product-5.jpg', 'Chaussures Enfant', 'enfant', 'chaussures'),
-            ProduitDemo(18, 'Sac à Dos Enfant', 'Sac à dos ludique et pratique', 49.90, 'product-6.jpg', 'Accessoires Enfant', 'enfant', 'accessoires'),
-        ]
-        
-        # Filtrer les produits selon les critères
-        if category_filter or subcategory_filter:
-            produits_filtres = []
-            for produit in produits_demo:
-                if category_filter and produit.category != category_filter:
-                    continue
-                if subcategory_filter and produit.type != subcategory_filter:
-                    continue
-                produits_filtres.append(produit)
-            produits = produits_filtres
-        else:
-            produits = produits_demo
-    
+    # Filtres (non appliqués si pas de champs dédiés)
+    # category_filter = request.GET.get('category')
+    # subcategory_filter = request.GET.get('subcategory')
+
     context = {
         'produits': produits,
         'categories': categories,
@@ -521,48 +336,67 @@ def karl_cart(request):
             self.image_name = image_name
             self.categorie = type('obj', (object,), {'nom': categorie_nom})()
     
-    # Produits de démonstration
-    produits_demo = {
-        '1': DemoProduit(1, 'Chemise Élégante', 'Chemise en coton premium', 89.99, 'product-1.jpg', 'Vêtements'),
-        '2': DemoProduit(2, 'Pantalon Chino', 'Pantalon chino moderne', 69.99, 'product-2.jpg', 'Vêtements'),
-        '3': DemoProduit(3, 'Sneakers Urban', 'Baskets tendance urbaines', 129.99, 'product-3.jpg', 'Chaussures'),
-        '4': DemoProduit(4, 'Montre Classique', 'Montre élégante intemporelle', 199.99, 'product-4.jpg', 'Accessoires'),
-        '5': DemoProduit(5, 'Veste Blazer', 'Veste blazer professionnelle', 159.99, 'product-5.jpg', 'Vêtements'),
-        '6': DemoProduit(6, 'Sac à Main', 'Sac à main cuir premium', 249.99, 'product-6.jpg', 'Accessoires'),
-        '7': DemoProduit(7, 'Robe Élégante', 'Robe cocktail moderne', 189.99, 'product-7.jpg', 'Vêtements'),
-    }
+    # (Optionnel) Anciennes données de démo — non utilisées pour le panier réel
+    produits_demo = {}
     
     # Récupérer le panier depuis la session
     panier = request.session.get('panier', {})
     items = []
-    total = 0
-    
+    total = Decimal('0')
+    panier_valide = {}
+
     for product_id, quantity in panier.items():
-        if product_id in produits_demo:
-            produit = produits_demo[product_id]
-            subtotal = produit.prix * quantity
+        # 1) Essayer de charger un vrai produit depuis la base
+        try:
+            p = Produit.objects.get(id=int(product_id), actif=True)
+
+            # Calcul du prix unitaire: privilégier TTC si méthode dispo, sinon HT
+            try:
+                unit_price = p.prix_ttc()
+            except Exception:
+                unit_price = getattr(p, 'prix_ht', None) or getattr(p, 'prix', 0)
+
+            # S'assurer que unit_price est bien un Decimal
+            try:
+                from decimal import Decimal as _D
+                unit_price = _D(unit_price)
+            except Exception:
+                pass
+            subtotal = unit_price * quantity
             total += subtotal
+
             items.append({
-                'produit': produit,
+                'produit': p,
                 'quantity': quantity,
                 'subtotal': subtotal
             })
+            # Conserver uniquement les articles valides en session
+            panier_valide[str(product_id)] = quantity
+            continue
+        except Produit.DoesNotExist:
+            pass
+
+        # 2) Ne pas conserver d'éléments démo: ignorer et ne pas ajouter au panier
+        #    (le panier sera purgé de ces IDs plus bas)
     
-    # Calculer la TVA et le total TTC
-    tva = total * 0.2
-    total_ttc = total * 1.2
-    
+    # Calculer la TVA et le total TTC (approx 20%) en Decimal
+    tva = total * Decimal('0.20')
+    total_ttc = total + tva
+
     context = {
         'items': items,
         'total': total,
         'tva': tva,
         'total_ttc': total_ttc,
-        'cart_count': sum(panier.values()) if panier else 0,
+        'cart_count': sum(panier_valide.values()) if panier_valide else 0,
     }
+    # Purger la session pour ne garder que les produits réels
+    request.session['panier'] = panier_valide
+    request.session.modified = True
     return render(request, 'karl-master/cart-new.html', context)
 
 @csrf_exempt
-def add_to_cart(request):
+def add_to_cart_legacy(request):
     """Ajouter un produit au panier via AJAX"""
     from django.http import JsonResponse
     import json
@@ -573,6 +407,15 @@ def add_to_cart(request):
             product_id = str(data.get('product_id'))
             quantity = int(data.get('quantity', 1))
             
+            # Valider que le produit existe vraiment en base
+            try:
+                pid_int = int(product_id)
+            except Exception:
+                return JsonResponse({'success': False, 'message': 'ID produit invalide'})
+
+            if not Produit.objects.filter(id=pid_int, actif=True).exists():
+                return JsonResponse({'success': False, 'message': 'Produit introuvable ou inactif'})
+
             # Récupérer ou initialiser le panier
             panier = request.session.get('panier', {})
             
@@ -601,7 +444,7 @@ def add_to_cart(request):
     return JsonResponse({'success': False, 'message': 'Méthode non autorisée'})
 
 @csrf_exempt
-def update_cart_quantity(request):
+def update_cart_quantity_legacy(request):
     """Mettre à jour la quantité d'un produit dans le panier"""
     from django.http import JsonResponse
     import json
@@ -639,7 +482,7 @@ def update_cart_quantity(request):
     return JsonResponse({'success': False, 'message': 'Méthode non autorisée'})
 
 @csrf_exempt
-def remove_from_cart(request):
+def remove_from_cart_legacy(request):
     """Supprimer un produit du panier"""
     from django.http import JsonResponse
     import json
@@ -693,6 +536,7 @@ def karl_checkout(request):
     from django.core.exceptions import ValidationError
     import json
     import re
+    from decimal import Decimal
     
     # Classe de démo pour les produits
     class ProduitDemo:
@@ -709,14 +553,7 @@ def karl_checkout(request):
         def prix_ttc(self):
             return self.prix
     
-    # Produits de démo cohérents
-    produits_demo = {
-        '1': ProduitDemo(1, 'Chemise Homme Premium', 'Chemise élégante en coton premium', 79.90, 'product-1.jpg', 'Mode Homme'),
-        '2': ProduitDemo(2, 'Costume Homme Classique', 'Costume 2 pièces élégant', 299.90, 'product-2.jpg', 'Mode Homme'),
-        '3': ProduitDemo(3, 'Polo Homme Sport', 'Polo respirant et moderne', 59.90, 'product-3.jpg', 'Mode Homme'),
-        '4': ProduitDemo(4, 'Chaussures Homme Cuir', 'Chaussures en cuir véritable', 129.90, 'product-4.jpg', 'Mode Homme'),
-        '5': ProduitDemo(5, 'Robe Femme Élégante', 'Robe cocktail moderne', 149.90, 'product-5.jpg', 'Mode Femme'),
-    }
+    # Plus d'utilisation de produits de démonstration pour la commande
     
     if request.method == 'POST':
         # Gestion AJAX pour validation en temps réel
@@ -754,15 +591,16 @@ def karl_checkout(request):
             except Exception as e:
                 return JsonResponse({'error': str(e)}, status=400)
         
-        # Traitement du formulaire de commande standard
-        first_name = request.POST.get('first_name', '').strip()
-        last_name = request.POST.get('last_name', '').strip()
-        email = request.POST.get('email', '').strip()
-        phone = request.POST.get('phone', '').strip()
-        address = request.POST.get('address', '').strip()
-        city = request.POST.get('city', '').strip()
-        postal_code = request.POST.get('postal_code', '').strip()
-        payment_method = request.POST.get('payment_method', '').strip()
+        # Traitement du formulaire de commande standard (accepter les deux conventions de nommage)
+        first_name = (request.POST.get('first_name') or request.POST.get('prenom') or '').strip()
+        last_name = (request.POST.get('last_name') or request.POST.get('nom') or '').strip()
+        email = (request.POST.get('email') or '').strip()
+        phone = (request.POST.get('phone') or request.POST.get('telephone') or '').strip()
+        address = (request.POST.get('address') or request.POST.get('adresse') or '').strip()
+        city = (request.POST.get('city') or request.POST.get('ville') or '').strip()
+        postal_code = (request.POST.get('postal_code') or request.POST.get('code_postal') or '').strip()
+        country = (request.POST.get('country') or request.POST.get('pays') or '').strip()
+        payment_method = (request.POST.get('payment_method') or '').strip()
         
         # Validation complète
         errors = []
@@ -792,8 +630,8 @@ def karl_checkout(request):
         
         if not postal_code:
             errors.append('Le code postal est obligatoire')
-        elif not re.match(r'^[0-9]{5}$', postal_code):
-            errors.append('Code postal invalide (5 chiffres requis)')
+        elif not re.match(r'^[0-9]{3,10}$', postal_code):
+            errors.append('Code postal invalide')
         
         if not payment_method:
             errors.append('Le mode de paiement est obligatoire')
@@ -807,21 +645,28 @@ def karl_checkout(request):
             for error in errors:
                 messages.error(request, error)
         else:
-            # Calculer le total de la commande
-            total_commande = 0
+            # Calculer le total de la commande (à partir des produits réels)
+            total_commande = Decimal('0')
             items_commande = []
             
             for product_id, quantity in panier.items():
-                if product_id in produits_demo:
-                    produit = produits_demo[product_id]
-                    subtotal = produit.prix * quantity
+                try:
+                    p = Produit.objects.get(id=int(product_id), actif=True)
+                    try:
+                        unit_price = p.prix_ttc()
+                    except Exception:
+                        unit_price = getattr(p, 'prix_ht', 0) or 0
+                    unit_price = Decimal(str(unit_price))
+                    subtotal = unit_price * Decimal(str(quantity))
                     total_commande += subtotal
                     items_commande.append({
-                        'produit': produit.nom,
+                        'produit': p.nom,
                         'quantite': quantity,
-                        'prix_unitaire': produit.prix,
-                        'subtotal': subtotal
+                        'prix_unitaire': float(unit_price),
+                        'subtotal': float(subtotal)
                     })
+                except Produit.DoesNotExist:
+                    continue
             
             # Créer la commande (ici on simule, dans un vrai projet on sauvegarderait en DB)
             commande_data = {
@@ -832,12 +677,13 @@ def karl_checkout(request):
                     'telephone': phone,
                     'adresse': address,
                     'ville': city,
-                    'code_postal': postal_code
+                    'code_postal': postal_code,
+                    'pays': country
                 },
                 'items': items_commande,
-                'total_ht': total_commande / 1.2,
-                'tva': total_commande * 0.2 / 1.2,
-                'total_ttc': total_commande,
+                'total_ht': float(total_commande / Decimal('1.20')),
+                'tva': float(total_commande - (total_commande / Decimal('1.20'))),
+                'total_ttc': float(total_commande),
                 'mode_paiement': payment_method,
                 'statut': 'en_attente_paiement'
             }
@@ -845,53 +691,45 @@ def karl_checkout(request):
             # Sauvegarder la commande dans la session pour traitement ultérieur
             request.session['commande_en_cours'] = commande_data
             
-            messages.success(request, f"Commande confirmée pour {first_name} {last_name}! Total: {total_commande:.2f}€")
+            messages.success(request, f"Commande confirmée pour {first_name} {last_name}! Total: {total_commande} FCFA")
             messages.info(request, f"Mode de paiement sélectionné: {payment_method}")
             
             # Vider le panier après confirmation
             request.session['panier'] = {}
             request.session.modified = True
             
-            # Redirection vers page de confirmation ou paiement
-            return redirect('core:karl_index')
+            # Redirection vers l'étape Paiement
+            return redirect('core:karl_checkout_payment')
     
-    # GET request - afficher le formulaire avec données du panier
+    # GET request - afficher le formulaire avec données du panier (réelles)
     panier = request.session.get('panier', {})
     items = []
-    total_ht = 0
+    total_ht = Decimal('0')
     
-    # Récupérer les produits du panier
     for product_id, quantity in panier.items():
-        if product_id in produits_demo:
-            produit = produits_demo[product_id]
-            prix_ht_unitaire = produit.prix / 1.2
-            subtotal_ht = prix_ht_unitaire * quantity
-            subtotal_ttc = produit.prix * quantity
-            
+        try:
+            p = Produit.objects.get(id=int(product_id), actif=True)
+            try:
+                prix_ttc_unitaire = Decimal(str(p.prix_ttc()))
+                prix_ht_unitaire = prix_ttc_unitaire / Decimal('1.20')
+            except Exception:
+                prix_ht_unitaire = Decimal(str(getattr(p, 'prix_ht', 0)))
+                prix_ttc_unitaire = prix_ht_unitaire * Decimal('1.20')
+            subtotal_ht = prix_ht_unitaire * Decimal(str(quantity))
+            subtotal_ttc = prix_ttc_unitaire * Decimal(str(quantity))
             items.append({
-                'produit': produit,
+                'produit': p,
                 'quantite': quantity,
                 'prix_ht_unitaire': prix_ht_unitaire,
                 'subtotal_ht': subtotal_ht,
                 'subtotal_ttc': subtotal_ttc
             })
             total_ht += subtotal_ht
-    
-    # Si panier vide, ajouter un produit de démo
-    if not items:
-        produit_demo = produits_demo['2']  # Costume Homme Classique
-        prix_ht = produit_demo.prix / 1.2
-        items = [{
-            'produit': produit_demo,
-            'quantite': 1,
-            'prix_ht_unitaire': prix_ht,
-            'subtotal_ht': prix_ht,
-            'subtotal_ttc': produit_demo.prix
-        }]
-        total_ht = prix_ht
+        except Produit.DoesNotExist:
+            continue
     
     # Calculs finaux
-    tva = total_ht * 0.2
+    tva = total_ht * Decimal('0.20')
     total_ttc = total_ht + tva
     
     context = {
@@ -903,10 +741,84 @@ def karl_checkout(request):
         'livraison_gratuite': total_ttc >= 50,  # Livraison gratuite au-dessus de 50€
     }
     
-    return render(request, 'karl-master/checkout.html', context)
+    return render(request, 'karl-master/checkout-pro.html', context)
+
+def karl_checkout_payment(request):
+    """Étape Paiement: affiche le récapitulatif et simule l'initiation du paiement selon le mode choisi."""
+    commande = request.session.get('commande_en_cours')
+    if not commande:
+        messages.warning(request, "Aucune commande en cours. Veuillez recommencer.")
+        return redirect('core:karl_checkout')
+
+    # Ici on pourrait initialiser un paiement réel selon commande['mode_paiement']
+    # Pour l'instant, on affiche une page de paiement et un bouton "Payer maintenant".
+    return render(request, 'karl-master/checkout-payment.html', {
+        'commande': commande
+    })
+
+def karl_checkout_confirm(request):
+    """Étape Confirmation: affiche le succès et vide la commande en cours."""
+    commande = request.session.get('commande_en_cours')
+    if not commande:
+        messages.warning(request, "Aucune commande à confirmer.")
+        return redirect('core:karl_checkout')
+
+    # Dans un flux réel: vérifier le statut du paiement (webhook ou polling) avant de confirmer
+
+    # Envoi d'un email de confirmation si la configuration email est présente
+    try:
+        from django.core.mail import send_mail
+        from django.conf import settings
+
+        destinataire = commande.get('client', {}).get('email')
+        if destinataire:
+            sujet = "Confirmation de votre commande | iRetailPro"
+            lignes = [
+                f"Bonjour {commande['client'].get('prenom', '')} {commande['client'].get('nom', '')}",
+                "",
+                "Merci pour votre achat chez iRetailPro. Voici le récapitulatif de votre commande:",
+            ]
+            for item in commande.get('items', []):
+                lignes.append(f"- {item['produit']} x{item['quantite']} = {int(item['subtotal']):,} FCFA".replace(',', ' '))
+            lignes.extend([
+                "",
+                f"Sous-total: {int(commande.get('total_ht', 0)):,} FCFA".replace(',', ' '),
+                f"TVA: {int(commande.get('tva', 0)):,} FCFA".replace(',', ' '),
+                f"Total TTC: {int(commande.get('total_ttc', 0)):,} FCFA".replace(',', ' '),
+                "",
+                "Nous vous remercions pour votre confiance.",
+                "Equipe iRetailPro"
+            ])
+            message = "\n".join(lignes)
+
+            # Utiliser l'adresse expéditrice depuis settings
+            expediteur = getattr(settings, 'DEFAULT_FROM_EMAIL', None) or getattr(settings, 'EMAIL_HOST_USER', None)
+            if expediteur:
+                send_mail(
+                    sujet,
+                    message,
+                    expediteur,
+                    [destinataire],
+                    fail_silently=True,
+                )
+            else:
+                messages.info(request, "Email de confirmation non envoyé: expéditeur non configuré.")
+        else:
+            messages.info(request, "Email de confirmation non envoyé: aucune adresse email fournie.")
+    except Exception as e:
+        # Ne pas bloquer l'affichage sur erreur d'email
+        messages.warning(request, f"Impossible d'envoyer l'email de confirmation: {str(e)}")
+
+    # Nettoyage de la session
+    request.session['commande_en_cours'] = None
+    request.session.modified = True
+
+    return render(request, 'karl-master/checkout-success.html', {
+        'commande': commande
+    })
 
 @csrf_exempt
-def karl_cart(request):
+def karl_cart_legacy(request):
     """Vue pour la page panier du template Karl-Master"""
     panier = request.session.get('panier', {})
     items = []
@@ -1403,7 +1315,7 @@ def envoyer_notification(utilisateur, message, titre=None, lien=None, envoyer_em
     
     return notification
 
-@login_required
+@vendeur_required
 def dashboard(request):
     from django.db.models import Count, Sum, Q
     from django.utils import timezone
@@ -2578,11 +2490,9 @@ def liste_produits(request):
 @login_required
 def detail_produit(request, slug):
     produit = get_object_or_404(Produit, slug=slug)
-    produits_similaires = Produit.objects.filter(
-        categorie=produit.categorie
-    ).exclude(
-        id=produit.id
-    )[:4]
+    # Le modèle Produit n'a pas de champ 'categorie' ici.
+    # On récupère simplement d'autres produits actifs en guise de "similaires".
+    produits_similaires = Produit.objects.filter(actif=True).exclude(id=produit.id)[:4]
     
     context = {
         'produit': produit,
@@ -3308,8 +3218,52 @@ def clients_list(request):
     """
     Vue pour la liste des clients.
     """
+    # Récupérer tous les clients
+    clients_qs = Client.objects.all().order_by('-date_creation')
+
+    # Adapter les champs attendus par le template
+    clients_adaptes = []
+    for c in clients_qs:
+        # Découper le nom en prénom/nom si possible
+        parts = (c.nom or '').strip().split(' ', 1)
+        first_name = parts[0] if parts else ''
+        last_name = parts[1] if len(parts) > 1 else ''
+
+        commandes_count = c.get_nombre_commandes()
+        derniere_commande = c.get_derniere_commande()
+        is_active = (c.statut == 'actif')
+
+        # Objet léger compatible avec le template
+        obj = type('ClientView', (), {})()
+        obj.id = c.id
+        obj.pk = c.pk
+        obj.first_name = first_name
+        obj.last_name = last_name
+        obj.email = c.email
+        obj.telephone = getattr(c, 'telephone', '')
+        obj.is_active = is_active
+        obj.commandes_count = commandes_count
+        obj.derniere_commande = derniere_commande
+        clients_adaptes.append(obj)
+
+    # Statistiques simples
+    total_clients = clients_qs.count()
+    clients_actifs = clients_qs.filter(statut='actif').count()
+    from django.db.models import Sum
+    total_commandes = Commande.objects.count()
+    ca_total = Commande.objects.aggregate(total=Sum('montant_total'))['total'] or 0
+
+    # Clients récents (5 derniers)
+    clients_recents = clients_qs[:5]
+
     context = {
-        'title': 'Liste des Clients | iRetailPro'
+        'title': 'Liste des Clients | iRetailPro',
+        'clients': clients_adaptes,
+        'clients_recents': clients_recents,
+        'total_clients': total_clients,
+        'clients_actifs': clients_actifs,
+        'total_commandes': total_commandes,
+        'ca_total': ca_total,
     }
     return render(request, 'core/clients_list.html', context)
 

@@ -211,7 +211,12 @@
         <div class="row">
             <div class="col-lg-6 mb-4">
                 <div class="product-image-container">
-                    {% if produit.image_name %}
+                    {% if produit.image %}
+                    <img src="{{ produit.image.url }}" 
+                         alt="{{ produit.nom }}" 
+                         class="product-image"
+                         onerror="this.src='/static/static-e/img/product-img/product-1.jpg'">
+                    {% elif produit.image_name %}
                     <img src="{% static 'static-e/img/product-img/' %}{{ produit.image_name }}" 
                          alt="{{ produit.nom }}" 
                          class="product-image"
@@ -232,7 +237,15 @@
                     <h1 class="product-title">{{ produit.nom }}</h1>
                     
                     <div class="product-price">
-                        {{ produit.prix|floatformat:0 }} FCFA
+                        {% if produit.prix_ttc %}
+                            {{ produit.prix_ttc|floatformat:0 }} FCFA
+                        {% elif produit.prix_ht %}
+                            {{ produit.prix_ht|floatformat:0 }} FCFA
+                        {% elif produit.prix %}
+                            {{ produit.prix|floatformat:0 }} FCFA
+                        {% else %}
+                            FCFA
+                        {% endif %}
                     </div>
                     
                     <p class="product-description">

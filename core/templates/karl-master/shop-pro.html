@@ -381,7 +381,12 @@
                     {% for produit in produits %}
                     <div class="product-card">
                         <div class="product-image-container">
-                            {% if produit.image_name %}
+                            {% if produit.image %}
+                            <img src="{{ produit.image.url }}" 
+                                 alt="{{ produit.nom }}" 
+                                 class="product-image"
+                                 onerror="this.src='/static/static-e/img/product-img/product-1.jpg'">
+                            {% elif produit.image_name %}
                             <img src="{% static 'static-e/img/product-img/' %}{{ produit.image_name }}" 
                                  alt="{{ produit.nom }}" 
                                  class="product-image"
@@ -421,7 +426,17 @@
                                 <span class="rating-text">(4.8)</span>
                             </div>
                             
-                            <div class="product-price">{{ produit.prix|floatformat:0 }} FCFA</div>
+                            <div class="product-price">
+                                {% if produit.prix_ttc %}
+                                    {{ produit.prix_ttc|floatformat:0 }} FCFA
+                                {% elif produit.prix_ht %}
+                                    {{ produit.prix_ht|floatformat:0 }} FCFA
+                                {% elif produit.prix %}
+                                    {{ produit.prix|floatformat:0 }} FCFA
+                                {% else %}
+                                    FCFA
+                                {% endif %}
+                            </div>
                             
                             <button class="btn btn-primary w-100" onclick="addToCart({{ produit.id }})">
                                 <i class="fas fa-shopping-cart me-2"></i>Ajouter au panier

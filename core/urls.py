@@ -1,4 +1,5 @@
 from django.urls import path, include
+from django.views.generic import RedirectView
 from . import views
 from django.contrib.auth import views as auth_views
 from django.shortcuts import redirect
@@ -14,13 +15,19 @@ urlpatterns = [
     
     # URLs pour le template Karl-Master
     path('karl/', views.karl_index, name='karl_index'),
-    path('boutique/', views.karl_shop, name='karl_shop'),
+    # Vue boutique accessible directement sous /karl/boutique/
+    path('karl/boutique/', views.karl_shop, name='karl_shop'),
+    # Rediriger /boutique/ vers /karl/boutique/ en conservant les paramètres
+    path('boutique/', RedirectView.as_view(pattern_name='core:karl_shop', query_string=True), name='boutique_redirect'),
     path('produit/<int:product_id>/', views.karl_product_details, name='karl_product_details'),
     path('checkout/', views.karl_checkout, name='karl_checkout'),
+    path('checkout/payment/', views.karl_checkout_payment, name='karl_checkout_payment'),
+    path('checkout/confirm/', views.karl_checkout_confirm, name='karl_checkout_confirm'),
     path('karl/produit/<int:product_id>/', views.karl_product_details, name='karl_product_details'),
     
-    # URLs panier
-    path('panier/', views.karl_cart, name='karl_cart'),
+    # URLs panier (compatibilité: 'panier' et alias 'karl_cart')
+    path('panier/', views.karl_cart, name='panier'),
+    path('karl/panier/', views.karl_cart, name='karl_cart'),
     path('add-to-cart/', views.add_to_cart, name='add_to_cart'),
     path('update-cart-quantity/', views.update_cart_quantity, name='update_cart_quantity'),
     path('remove-from-cart/', views.remove_from_cart, name='remove_from_cart'),
@@ -39,11 +46,12 @@ urlpatterns = [
     path('categories/', views.categories_list, name='categories_list'),
     path('categories/ajouter/', views.categorie_add, name='categorie_add'),
     
-    # Reste des URLs...
-    path('panier/', views.voir_panier, name='panier'),
-    path('cart/', views.voir_panier, name='cart'),  # Alias pour le panier
+    # Reste des URLs... (désactivation des anciennes routes panier pour éviter les conflits)
+    # Anciennes routes remplacées par karl_cart
+    # path('panier/', views.voir_panier, name='panier'),
+    # path('cart/', views.voir_panier, name='cart'),  # Alias pour le panier
     path('panier/ajouter/<int:produit_id>/', views.ajouter_au_panier, name='ajouter_au_panier'),
-    path('checkout/', views.creer_checkout, name='checkout'),
+    path('checkout-old/', views.creer_checkout, name='checkout_old'),
     path('mes-commandes/', views.mes_commandes, name='mes_commandes'),
     path('commande/<str:numero>/', views.detail_commande, name='detail_commande'),
     
