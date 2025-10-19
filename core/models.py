@@ -182,6 +182,27 @@ class Categorie(models.Model):
     def __str__(self):
         return self.nom
 
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.nom)
+            candidate = base_slug or "categorie"
+            index = 1
+            from django.db.models import Q
+            while Categorie.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+                candidate = f"{base_slug}-{index}" if base_slug else f"categorie-{index}"
+                index += 1
+            self.slug = candidate
+        else:
+            # Garantir l'unicité si le slug fourni est déjà pris par un autre
+            base_slug = self.slug
+            candidate = base_slug
+            index = 1
+            while Categorie.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+                candidate = f"{base_slug}-{index}"
+                index += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
+
 class Produit(models.Model):
     UNITE_CHOICES = (
         ('unite', 'Unité'),
@@ -204,6 +225,7 @@ class Produit(models.Model):
     actif = models.BooleanField(default=True)
     date_creation = models.DateTimeField(auto_now_add=True)
     date_modification = models.DateTimeField(auto_now=True)
+    categorie = models.ForeignKey('Categorie', related_name='produits', on_delete=models.CASCADE, null=True, blank=True)
 
     class Meta:
         verbose_name = _('Produit')
@@ -215,7 +237,21 @@ class Produit(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.nom)
+            base_slug = slugify(self.nom)
+            candidate = base_slug or "produit"
+            index = 1
+            while Produit.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+                candidate = f"{base_slug}-{index}" if base_slug else f"produit-{index}"
+                index += 1
+            self.slug = candidate
+        else:
+            base_slug = self.slug
+            candidate = base_slug
+            index = 1
+            while Produit.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+                candidate = f"{base_slug}-{index}"
+                index += 1
+            self.slug = candidate
         super().save(*args, **kwargs)
     
     def prix_ttc(self):

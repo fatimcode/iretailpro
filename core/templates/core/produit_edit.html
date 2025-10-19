@@ -12,7 +12,7 @@
         </h1>
         <ol class="breadcrumb">
             <li><a href="{% url 'core:dashboard' %}"><i class="fa fa-dashboard"></i> Accueil</a></li>
-            <li><a href="{% url 'core:produits_management' %}">Produits</a></li>
+            <li><a href="{% url 'core:products_management' %}">Produits</a></li>
             <li class="active">Modifier</li>
         </ol>
     </section>
@@ -105,6 +105,16 @@
                             </div>
 
                             <div class="form-group">
+                                <label for="categorie">Catégorie</label>
+                                <select class="form-control" id="categorie" name="categorie">
+                                    <option value="">Aucune catégorie</option>
+                                    {% for c in categories %}
+                                    <option value="{{ c.id }}" {% if produit.categorie and produit.categorie.id == c.id %}selected{% endif %}>{{ c.nom }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
                                 <label for="image">Image du Produit</label>
                                 {% if produit.image %}
                                 <div class="current-image" style="margin-bottom: 10px;">
@@ -129,7 +139,7 @@
                             <button type="submit" class="btn btn-primary">
                                 <i class="fa fa-save"></i> Enregistrer les Modifications
                             </button>
-                            <a href="{% url 'core:produits_management' %}" class="btn btn-default">
+                            <a href="{% url 'core:products_management' %}" class="btn btn-default">
                                 <i class="fa fa-times"></i> Annuler
                             </a>
                         </div>

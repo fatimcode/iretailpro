@@ -54,8 +54,79 @@
                                                 <img src="{% static 'img/no-image.png' %}" alt="Pas d'image" class="img-responsive" style="max-height: 150px;">
                                                 {% endif %}
                                                 <h4>{{ produit.nom }}</h4>
-                                                <p class="price">{{ produit.prix_ht }} €</p>
+                                                <p class="price">
+                                                    {% if produit.prix_ttc %}
+                                                        {{ produit.prix_ttc }} €
+                                                    {% else %}
+                                                        {{ produit.prix_ht }} € HT (TVA {{ produit.tva }}%)
+                                                    {% endif %}
+                                                </p>
                                                 <a href="{% url 'core:produit_detail' produit.slug %}" class="btn btn-primary btn-sm">Voir détails</a>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Derniers produits -->
+                    {% if derniers_produits %}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="box box-info">
+                                <div class="box-header with-border">
+                                    <h3 class="box-title">Derniers produits</h3>
+                                </div>
+                                <div class="box-body">
+                                    <div class="row">
+                                        {% for produit in derniers_produits %}
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="product-item">
+                                                {% if produit.image %}
+                                                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="img-responsive" style="max-height: 120px;">
+                                                {% else %}
+                                                <img src="{% static 'img/no-image.png' %}" alt="Pas d'image" class="img-responsive" style="max-height: 120px;">
+                                                {% endif %}
+                                                <h5>{{ produit.nom }}</h5>
+                                                <p class="price">
+                                                    {% if produit.prix_ttc %}
+                                                        {{ produit.prix_ttc }} €
+                                                    {% else %}
+                                                        {{ produit.prix_ht }} € HT (TVA {{ produit.tva }}%)
+                                                    {% endif %}
+                                                </p>
+                                                <a href="{% url 'core:produit_detail' produit.slug %}" class="btn btn-default btn-xs">Détails</a>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Catégories -->
+                    {% if categories_resume %}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="box box-default">
+                                <div class="box-header with-border">
+                                    <h3 class="box-title">Catégories</h3>
+                                </div>
+                                <div class="box-body">
+                                    <div class="row">
+                                        {% for cat in categories_resume %}
+                                        <div class="col-md-3 col-sm-6">
+                                            <div class="info-box">
+                                                <span class="info-box-icon bg-light-blue"><i class="fa fa-folder"></i></span>
+                                                <div class="info-box-content">
+                                                    <span class="info-box-text">{{ cat.nom }}</span>
+                                                    <span class="info-box-number">{{ cat.nb_produits }} produit{% if cat.nb_produits|default:0 > 1 %}s{% endif %}</span>
+                                                </div>
                                             </div>
                                         </div>
                                         {% endfor %}

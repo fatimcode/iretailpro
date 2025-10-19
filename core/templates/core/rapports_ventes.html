@@ -98,7 +98,7 @@
             <div class="col-lg-3 col-xs-6">
                 <div class="small-box bg-red">
                     <div class="inner">
-                        <h3>{{ total_ca|div:total_commandes|default:0|floatformat:0 }} FCFA</h3>
+                        <h3>{{ ca_par_commande|default:0|floatformat:0 }} FCFA</h3>
                         <p>CA par Commande</p>
                     </div>
                     <div class="icon">
@@ -202,7 +202,7 @@
                             <tbody>
                                 {% for client in top_clients %}
                                 <tr>
-                                    <td>{{ client.username }}</td>
+                                    <td>{{ client.nom }}</td>
                                     <td><span class="badge bg-yellow">{{ client.nb_commandes }}</span></td>
                                     <td>{{ client.ca_client|floatformat:0 }} FCFA</td>
                                 </tr>
@@ -244,8 +244,8 @@
                                         <span class="info-box-text">{{ statut.statut|capfirst }}</span>
                                         <span class="info-box-number">{{ statut.count }}</span>
                                         <div class="progress">
-                            <div class="progress-bar" style="width: {{ statut.count|div:total_commandes|mul:100|default:0 }}%"></div>
-                        </div>
+                                            <div class="progress-bar" style="width: {{ statut.percent }}%"></div>
+                                        </div>
                                         <span class="progress-description">
                                             {{ statut.montant|default:0|floatformat:0 }} FCFA
                                         </span>

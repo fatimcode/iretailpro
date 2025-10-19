@@ -74,7 +74,7 @@
                     <div class="box-header with-border">
                         <h3 class="box-title">Créer un nouveau produit</h3>
                     </div>
-                    <form method="post" class="form-horizontal">
+                    <form method="post" class="form-horizontal" enctype="multipart/form-data">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="create">
                         <div class="box-body">
@@ -85,15 +85,27 @@
                                 </div>
                             </div>
                             <div class="form-group">
+                                <label for="code" class="col-sm-4 control-label">Code *</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control" id="code" name="code" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
                                 <label for="description" class="col-sm-4 control-label">Description</label>
                                 <div class="col-sm-8">
                                     <textarea class="form-control" id="description" name="description" rows="3"></textarea>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="prix" class="col-sm-4 control-label">Prix *</label>
+                                <label for="prix_ht" class="col-sm-4 control-label">Prix HT *</label>
                                 <div class="col-sm-8">
-                                    <input type="number" class="form-control" id="prix" name="prix" step="0.01" min="0" required>
+                                    <input type="number" class="form-control" id="prix_ht" name="prix_ht" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="tva" class="col-sm-4 control-label">TVA (%)</label>
+                                <div class="col-sm-8">
+                                    <input type="number" class="form-control" id="tva" name="tva" step="0.01" min="0" value="20">
                                 </div>
                             </div>
                             <div class="form-group">
@@ -108,15 +120,15 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="stock_initial" class="col-sm-4 control-label">Stock initial</label>
+                                <label for="stock_actuel" class="col-sm-4 control-label">Stock actuel</label>
                                 <div class="col-sm-8">
-                                    <input type="number" class="form-control" id="stock_initial" name="stock_initial" min="0" value="0">
+                                    <input type="number" class="form-control" id="stock_actuel" name="stock_actuel" min="0" value="0">
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="reference" class="col-sm-4 control-label">Référence</label>
+                                <label for="image" class="col-sm-4 control-label">Image</label>
                                 <div class="col-sm-8">
-                                    <input type="text" class="form-control" id="reference" name="reference">
+                                    <input type="file" class="form-control" id="image" name="image" accept="image/*">
                                 </div>
                             </div>
                         </div>
@@ -134,7 +146,17 @@
                 <div class="box box-info">
                     <div class="box-header with-border">
                         <h3 class="box-title">Liste des produits</h3>
-                        <div class="box-tools pull-right">
+                        <div class="box-tools pull-right" style="display:flex;gap:8px;align-items:center;">
+                            <form method="get" class="form-inline" style="display:flex;gap:6px;align-items:center;">
+                                <input type="text" name="q" class="form-control input-sm" placeholder="Rechercher (nom)" value="{{ q }}"/>
+                                <select name="category" class="form-control input-sm">
+                                    <option value="">Toutes catégories</option>
+                                    {% for c in categories %}
+                                    <option value="{{ c.id }}" {% if category|default:''|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.nom }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-default"><i class="fa fa-search"></i></button>
+                            </form>
                             <span class="label label-info">{{ total_produits }} produits</span>
                         </div>
                     </div>
@@ -144,11 +166,25 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Nom</th>
+                                        <th>
+                                            <a href="?q={{ q }}&sort=nom&dir={% if sort == 'nom' and dir == 'asc' %}desc{% else %}asc{% endif %}">Nom
+                                                {% if sort == 'nom' %}<i class="fa fa-sort-{{ dir }}"></i>{% endif %}
+                                            </a>
+                                        </th>
+                                        <th>Code</th>
+                                        <th>Image</th>
                                         <th>Prix</th>
-                                        <th>Stock</th>
+                                        <th>
+                                            <a href="?q={{ q }}&sort=stock_actuel&dir={% if sort == 'stock_actuel' and dir == 'asc' %}desc{% else %}asc{% endif %}">Stock
+                                                {% if sort == 'stock_actuel' %}<i class="fa fa-sort-{{ dir }}"></i>{% endif %}
+                                            </a>
+                                        </th>
                                         <th>Catégorie</th>
-                                        <th>Statut</th>
+                                        <th>
+                                            <a href="?q={{ q }}&sort=actif&dir={% if sort == 'actif' and dir == 'asc' %}desc{% else %}asc{% endif %}">Statut
+                                                {% if sort == 'actif' %}<i class="fa fa-sort-{{ dir }}"></i>{% endif %}
+                                            </a>
+                                        </th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -157,11 +193,23 @@
                                     <tr>
                                         <td>
                                             <strong>{{ produit.nom }}</strong>
-                                            {% if produit.reference %}
-                                            <br><small class="text-muted">Ref: {{ produit.reference }}</small>
+                                        </td>
+                                        <td>{{ produit.code }}</td>
+                                        <td>
+                                            {% if produit.image %}
+                                                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="img-thumbnail" style="height:36px;width:36px;object-fit:cover;"/>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
                                             {% endif %}
                                         </td>
-                                        <td>{{ produit.prix }} €</td>
+                                        <td>
+                                            {% if produit.prix_ttc %}
+                                                <span class="text-bold">{{ produit.prix_ttc }} €</span>
+                                            {% else %}
+                                                <span>{{ produit.prix_ht }} € HT</span>
+ (TVA {{ produit.tva }}%)
+                                            {% endif %}
+                                        </td>
                                         <td>
                                             {% if produit.stock_actuel == 0 %}
                                             <span class="label label-danger">Rupture</span>
@@ -187,14 +235,12 @@
                                         </td>
                                         <td>
                                             <div class="btn-group">
-                                                <button type="button" class="btn btn-xs btn-info" 
-                                                        onclick="editProduct({{ produit.id }}, '{{ produit.nom }}', '{{ produit.description|escapejs }}', {{ produit.prix }}, {{ produit.categorie.id|default:'null' }}, {{ produit.stock_actuel }}, '{{ produit.reference|escapejs }}', {{ produit.actif|yesno:'true,false' }})">
+                                                <a href="{% url 'core:produit_edit' produit.id %}" class="btn btn-sm btn-info" title="Modifier">
                                                     <i class="fa fa-edit"></i>
-                                                </button>
-                                                <button type="button" class="btn btn-xs btn-danger" 
-                                                        onclick="deleteProduct({{ produit.id }}, '{{ produit.nom|escapejs }}')">
+                                                </a>
+                                                <a href="{% url 'core:produit_delete' produit.id %}" class="btn btn-sm btn-danger" title="Supprimer">
                                                     <i class="fa fa-trash"></i>
-                                                </button>
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>
@@ -219,7 +265,7 @@
     <div class="modal fade" id="editProductModal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
-                <form method="post">
+                <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="update">
                     <input type="hidden" name="produit_id" id="edit_produit_id">
@@ -233,12 +279,20 @@
                             <input type="text" class="form-control" id="edit_nom" name="nom" required>
                         </div>
                         <div class="form-group">
+                            <label for="edit_code">Code *</label>
+                            <input type="text" class="form-control" id="edit_code" name="code" required>
+                        </div>
+                        <div class="form-group">
                             <label for="edit_description">Description</label>
                             <textarea class="form-control" id="edit_description" name="description" rows="3"></textarea>
                         </div>
                         <div class="form-group">
-                            <label for="edit_prix">Prix *</label>
-                            <input type="number" class="form-control" id="edit_prix" name="prix" step="0.01" min="0" required>
+                            <label for="edit_prix_ht">Prix HT *</label>
+                            <input type="number" class="form-control" id="edit_prix_ht" name="prix_ht" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit_tva">TVA (%)</label>
+                            <input type="number" class="form-control" id="edit_tva" name="tva" step="0.01" min="0">
                         </div>
                         <div class="form-group">
                             <label for="edit_categorie">Catégorie</label>
@@ -254,8 +308,8 @@
                             <input type="number" class="form-control" id="edit_stock_actuel" name="stock_actuel" min="0">
                         </div>
                         <div class="form-group">
-                            <label for="edit_reference">Référence</label>
-                            <input type="text" class="form-control" id="edit_reference" name="reference">
+                            <label for="edit_image">Image</label>
+                            <input type="file" class="form-control" id="edit_image" name="image" accept="image/*">
                         </div>
                         <div class="form-group">
                             <div class="checkbox">
@@ -303,25 +357,34 @@
 
 {% block scripts %}
 <script>
-function editProduct(id, nom, description, prix, categorieId, stockActuel, reference, actif) {
+function editProductFromDataset(btn) {
+    var id = btn.dataset.id;
+    var nom = btn.dataset.nom || '';
+    var description = btn.dataset.description || '';
+    var code = btn.dataset.code || '';
+    var prix_ht = parseFloat(btn.dataset.prixHt || '0');
+    var tva = parseFloat(btn.dataset.tva || '20');
+    var categorieId = btn.dataset.categorieId || '';
+    var stockActuel = parseInt(btn.dataset.stockActuel || '0', 10);
+    var actif = (btn.dataset.actif === 'true');
+
     document.getElementById('edit_produit_id').value = id;
     document.getElementById('edit_nom').value = nom;
+    document.getElementById('edit_code').value = code;
     document.getElementById('edit_description').value = description;
-    document.getElementById('edit_prix').value = prix;
-    document.getElementById('edit_stock_actuel').value = stockActuel;
-    document.getElementById('edit_reference').value = reference;
+    document.getElementById('edit_prix_ht').value = isNaN(prix_ht) ? 0 : prix_ht;
+    document.getElementById('edit_tva').value = isNaN(tva) ? 20 : tva;
+    document.getElementById('edit_stock_actuel').value = isNaN(stockActuel) ? 0 : stockActuel;
     document.getElementById('edit_actif').checked = actif;
-    
-    if (categorieId) {
-        document.getElementById('edit_categorie').value = categorieId;
-    } else {
-        document.getElementById('edit_categorie').value = '';
-    }
-    
+
+    document.getElementById('edit_categorie').value = categorieId;
+
     $('#editProductModal').modal('show');
 }
 
-function deleteProduct(id, nom) {
+function deleteProductFromDataset(btn) {
+    var id = btn.dataset.id;
+    var nom = btn.dataset.nom || '';
     document.getElementById('delete_produit_id').value = id;
     document.getElementById('delete_produit_nom').textContent = nom;
     $('#deleteProductModal').modal('show');

@@ -219,7 +219,7 @@ class CommandeItemForm(forms.ModelForm):
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['produit'].queryset = Produit.objects.filter(statut='actif')
+        self.fields['produit'].queryset = Produit.objects.filter(actif=True)
         self.fields['produit'].label = 'Produit'
         self.fields['quantite'].label = 'Quantité'
         self.fields['prix_unitaire'].label = 'Prix unitaire (€)'
@@ -231,9 +231,9 @@ class CommandeItemForm(forms.ModelForm):
         quantite = cleaned_data.get('quantite')
         
         if produit and quantite:
-            if quantite > produit.stock:
+            if quantite > getattr(produit, 'stock_actuel', 0):
                 raise forms.ValidationError(
-                    f'Stock insuffisant. Stock disponible : {produit.stock}'
+                    f'Stock insuffisant. Stock disponible : {getattr(produit, "stock_actuel", 0)}'
                 )
         
         return cleaned_data

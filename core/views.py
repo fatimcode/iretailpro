@@ -40,6 +40,9 @@ from io import BytesIO
 import base64
 from django.utils.text import slugify
 from django.template.loader import get_template
+from django.core.paginator import Paginator
+from django.db.models import Count
+from django.db import IntegrityError
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -49,6 +52,10 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 
 def karl_index(request):
     """Vue pour la page d'accueil du template Karl-Master"""
+    # Paramètres optionnels pour recherche/tri
+    q = (request.GET.get('q') or '').strip()
+    sort = (request.GET.get('sort') or 'date_creation').strip()
+    direction = (request.GET.get('dir') or 'desc').strip()
     # Si des paramètres de catégorie sont présents, rediriger vers la boutique
     category_filter = request.GET.get('category')
     subcategory_filter = request.GET.get('subcategory')
@@ -78,6 +85,9 @@ def karl_index(request):
     context = {
         'produits': produits,
         'categories': categories,
+        'q': q,
+        'sort': sort,
+        'dir': direction,
     }
     return render(request, 'karl-master/index-pro-new.html', context)
 
@@ -156,7 +166,11 @@ def update_cart_quantity(request):
                 # Calculer le sous-total pour ce produit
                 try:
                     produit = Produit.objects.get(id=product_id)
-                    sous_total = produit.prix * quantity if quantity > 0 else 0
+                    try:
+                        unit_price = produit.prix_ttc()
+                    except Exception:
+                        unit_price = (produit.prix_ht * (1 + produit.tva / 100))
+                    sous_total = unit_price * quantity if quantity > 0 else 0
                 except Produit.DoesNotExist:
                     produit = get_demo_product(product_id)
                     sous_total = produit.prix * quantity if quantity > 0 else 0
@@ -166,7 +180,11 @@ def update_cart_quantity(request):
                 for pid, qty in panier.items():
                     try:
                         p = Produit.objects.get(id=pid)
-                        total_panier += p.prix * qty
+                        try:
+                            unit_price = p.prix_ttc()
+                        except Exception:
+                            unit_price = (p.prix_ht * (1 + p.tva / 100))
+                        total_panier += unit_price * qty
                     except Produit.DoesNotExist:
                         p = get_demo_product(pid)
                         total_panier += p.prix * qty
@@ -213,7 +231,11 @@ def remove_from_cart(request):
                 for pid, qty in panier.items():
                     try:
                         p = Produit.objects.get(id=pid)
-                        total_panier += p.prix * qty
+                        try:
+                            unit_price = p.prix_ttc()
+                        except Exception:
+                            unit_price = (p.prix_ht * (1 + p.tva / 100))
+                        total_panier += unit_price * qty
                     except Produit.DoesNotExist:
                         p = get_demo_product(pid)
                         total_panier += p.prix * qty
@@ -255,22 +277,7 @@ def get_cart_count(request):
         'cart_count': total_items
     })
 
-def karl_shop(request):
-    """Vue pour la page boutique du template Karl-Master"""
-    produits = Produit.objects.filter(actif=True)
-    categories = Categorie.objects.all()
-    
-    # Filtrage par catégorie et sous-catégorie
-    category_filter = request.GET.get('category')
-    subcategory_filter = request.GET.get('subcategory')
-    
-    # Pas de données de démo: si vide, la page affichera un état vide
-    
-    context = {
-        'produits': produits,
-        'categories': categories,
-    }
-    return render(request, 'karl-master/shop-pro-enhanced.html', context)
+ 
 
 def karl_product_details(request, product_id):
     """Vue pour la page détails produit du template Karl-Master.
@@ -308,15 +315,73 @@ def karl_index_old(request):
 
 def karl_shop(request):
     """Vue pour la page boutique du template Karl-Master (version propre sans démo)."""
-    produits = Produit.objects.filter(actif=True)
-    categories = Categorie.objects.all()
-    # Filtres (non appliqués si pas de champs dédiés)
-    # category_filter = request.GET.get('category')
-    # subcategory_filter = request.GET.get('subcategory')
+    from django.db.models import Q
+
+    produits_qs = Produit.objects.filter(actif=True)
+    categories = Categorie.objects.all().order_by('nom')
+
+    # Recherche libre
+    q = (request.GET.get('q') or '').strip()
+    if q:
+        produits_qs = produits_qs.filter(Q(nom__icontains=q) | Q(description__icontains=q) | Q(code__icontains=q))
+
+    # Récupérer catégorie et sous-catégorie (id ou slug acceptés)
+    category_param = (request.GET.get('category') or '').strip()
+    subcategory_param = (request.GET.get('subcategory') or '').strip()
+
+    selected_category = None
+    selected_subcategory = None
+
+    def _get_cat(param):
+        if not param:
+            return None
+        # Essayer slug puis id
+        try:
+            return Categorie.objects.get(slug=param)
+        except Categorie.DoesNotExist:
+            try:
+                return Categorie.objects.get(id=int(param))
+            except Exception:
+                return None
+
+    selected_category = _get_cat(category_param)
+    selected_subcategory = _get_cat(subcategory_param)
+
+    # Si sous-catégorie sélectionnée, filtrer strictement dessus
+    if selected_subcategory:
+        produits_qs = produits_qs.filter(categorie=selected_subcategory)
+    elif selected_category:
+        # Inclure la catégorie et ses enfants (profondeur 2 simple)
+        cat_ids = [selected_category.id]
+        enfants = list(selected_category.sous_categories.values_list('id', flat=True))
+        if enfants:
+            cat_ids.extend(enfants)
+            # Ajouter petits-enfants au besoin
+            petits_enfants = list(Categorie.objects.filter(parent_id__in=enfants).values_list('id', flat=True))
+            cat_ids.extend(petits_enfants)
+        produits_qs = produits_qs.filter(categorie_id__in=cat_ids)
+
+    # Tri optionnel
+    sort = (request.GET.get('sort') or 'nom').strip()
+    direction = (request.GET.get('dir') or 'asc').strip()
+    allowed = {'nom', 'date_creation', 'prix_ht', 'stock_actuel'}
+    if sort not in allowed:
+        sort = 'nom'
+    order_by = sort if direction == 'asc' else f'-{sort}'
+    produits_qs = produits_qs.order_by(order_by)
+
+    produits = produits_qs
 
     context = {
         'produits': produits,
         'categories': categories,
+        'q': q,
+        'sort': sort,
+        'dir': direction,
+        'selected_category': selected_category,
+        'selected_subcategory': selected_subcategory,
+        'category': category_param,
+        'subcategory': subcategory_param,
     }
     return render(request, 'karl-master/shop-pro-enhanced.html', context)
 
@@ -516,17 +581,7 @@ def remove_from_cart_legacy(request):
     
     return JsonResponse({'success': False, 'message': 'Méthode non autorisée'})
 
-@csrf_exempt
-def get_cart_count(request):
-    """Récupérer le nombre d'articles dans le panier"""
-    from django.http import JsonResponse
-    
-    panier = request.session.get('panier', {})
-    cart_count = sum(panier.values()) if panier else 0
-    
-    return JsonResponse({
-        'cart_count': cart_count
-    })
+ 
 
 @csrf_exempt
 def karl_checkout(request):
@@ -995,12 +1050,19 @@ def accueil(request):
     """
     Vue pour la page d'accueil qui étend le template base.html
     """
-    # Récupérer quelques produits pour les afficher comme produits vedettes
-    produits_vedettes = Produit.objects.filter(actif=True)[:4]
-    
+    produits_vedettes = Produit.objects.filter(actif=True).order_by('-date_creation')[:4]
+    derniers_produits = Produit.objects.filter(actif=True).order_by('-date_creation')[:8]
+    categories_resume = (
+        Categorie.objects
+        .annotate(nb_produits=Count('produits'))
+        .order_by('nom')
+    )
+
     context = {
         'title': 'Accueil | iRetailPro',
-        'produits_vedettes': produits_vedettes
+        'produits_vedettes': produits_vedettes,
+        'derniers_produits': derniers_produits,
+        'categories_resume': categories_resume,
     }
     return render(request, 'core/home.html', context)
 
@@ -1021,7 +1083,11 @@ def voir_panier(request):
     total = 0
     for produit in produits:
         quantite = panier[str(produit.id)]
-        total_item = quantite * produit.prix
+        try:
+            unit_price = produit.prix_ttc()
+        except Exception:
+            unit_price = (produit.prix_ht * (1 + produit.tva / 100))
+        total_item = quantite * unit_price
         total += total_item
         panier_complet.append({
             'produit': produit,
@@ -1056,7 +1122,7 @@ def creer_checkout(request):
             'price_data': {
                 'currency': 'eur',
                 'product_data': {'name': produit.nom},
-                'unit_amount': int(produit.prix * 100),
+                'unit_amount': int((produit.prix_ttc() if hasattr(produit, 'prix_ttc') else (produit.prix_ht * (1 + produit.tva / 100))) * 100),
             },
             'quantity': quantite,
         })
@@ -1090,7 +1156,7 @@ def success_view(request):
         
         # Vérifier si la commande existe déjà
         try:
-            commande = Commande.objects.get(stripe_session_id=session_id)
+            commande = Commande.objects.get(numero=session_id)
             messages.info(request, 'Cette commande a déjà été traitée')
             return redirect('detail_commande', commande_id=commande.id)
         except Commande.DoesNotExist:
@@ -1098,12 +1164,9 @@ def success_view(request):
 
         # Créer la commande
         commande = Commande.objects.create(
-            utilisateur=request.user,
             statut='en_attente',
             montant_total=session.amount_total / 100,
-            adresse_livraison=session.shipping.address if hasattr(session, 'shipping') else None,
-            adresse_facturation=session.customer_details.address if hasattr(session, 'customer_details') else None,
-            stripe_session_id=session_id
+            notes=f"Stripe session {session_id}",
         )
 
         # Créer le paiement
@@ -1123,7 +1186,7 @@ def success_view(request):
             quantite = panier[str(produit.id)]
             
             # Vérifier le stock
-            if produit.stock < quantite:
+            if getattr(produit, 'stock_actuel', 0) < quantite:
                 commande.delete()  # Supprimer la commande si stock insuffisant
                 messages.error(request, f'Stock insuffisant pour {produit.nom}')
                 return redirect('voir_panier')
@@ -1133,20 +1196,20 @@ def success_view(request):
                 commande=commande,
                 produit=produit,
                 quantite=quantite,
-                prix_unitaire=produit.prix
+                prix_unitaire=(produit.prix_ttc() if hasattr(produit, 'prix_ttc') else (produit.prix_ht * (1 + produit.tva / 100)))
             )
             
             # Mettre à jour le stock
-            produit.stock -= quantite
+            produit.stock_actuel = max(0, (getattr(produit, 'stock_actuel', 0) - quantite))
             produit.save()
             
             # Vérifier l'alerte de stock
-            if produit.stock <= produit.stock_info.seuil_alerte:
+            if hasattr(produit, 'stock_info') and produit.stock_actuel <= produit.stock_info.seuil_alerte:
                 # Envoyer une notification aux administrateurs
                 for admin in User.objects.filter(is_staff=True):
                     envoyer_notification(
                         utilisateur=admin,
-                        message=f"Stock bas pour {produit.nom} : {produit.stock} unités restantes",
+                        message=f"Stock bas pour {produit.nom} : {produit.stock_actuel} unités restantes",
                         titre="Alerte Stock",
                         lien=request.build_absolute_uri(reverse('admin:core_produit_change', args=[produit.id]))
                     )
@@ -1780,7 +1843,7 @@ def produit_add(request):
                 print(f"Erreur QR code: {qr_error}")
             
             messages.success(request, f'Produit "{nom}" créé avec succès! Il apparaîtra maintenant dans la boutique e-commerce.')
-            return redirect('core:produits_management')
+            return redirect('core:products_management')
             
         except Exception as e:
             print(f"DEBUG - Erreur création produit: {str(e)}")
@@ -1791,9 +1854,9 @@ def produit_add(request):
 
 @login_required
 @admin_required
-def produit_detail(request, produit_id):
+def produit_detail(request, pk):
     """Détail d'un produit"""
-    produit = get_object_or_404(Produit, pk=produit_id)
+    produit = get_object_or_404(Produit, pk=pk)
     
     # Statistiques du produit
     ventes_total = CommandeItem.objects.filter(
@@ -1815,22 +1878,29 @@ def produit_detail(request, produit_id):
     return render(request, 'core/produit_detail.html', context)
 
 @login_required
-@admin_required
-def produit_edit(request, produit_id):
+def produit_edit(request, pk):
     """Modifier un produit"""
-    produit = get_object_or_404(Produit, pk=produit_id)
+    produit = get_object_or_404(Produit, pk=pk)
     
     if request.method == 'POST':
         try:
             # Mise à jour des champs
-            produit.code = request.POST.get('code')
-            produit.nom = request.POST.get('nom')
+            produit.code = (request.POST.get('code') or '').strip()
+            produit.nom = (request.POST.get('nom') or '').strip()
             produit.description = request.POST.get('description', '')
-            produit.prix_ht = float(request.POST.get('prix_ht'))
-            produit.tva = float(request.POST.get('tva', '20.00'))
-            produit.stock_actuel = int(request.POST.get('stock_actuel', '0'))
-            produit.unite = request.POST.get('unite', 'unite')
+            produit.prix_ht = float(request.POST.get('prix_ht') or produit.prix_ht)
+            produit.tva = float(request.POST.get('tva', produit.tva))
+            produit.stock_actuel = int(request.POST.get('stock_actuel', produit.stock_actuel))
+            produit.unite = request.POST.get('unite', produit.unite)
             produit.actif = request.POST.get('actif') == 'on'
+            categorie_id = request.POST.get('categorie')
+            if categorie_id:
+                try:
+                    produit.categorie = Categorie.objects.get(id=categorie_id)
+                except Categorie.DoesNotExist:
+                    produit.categorie = None
+            else:
+                produit.categorie = None
             
             # Gestion de l'image
             if 'image' in request.FILES:
@@ -1839,52 +1909,42 @@ def produit_edit(request, produit_id):
             produit.save()
             
             messages.success(request, f'Produit "{produit.nom}" modifié avec succès!')
-            return redirect('core:produits_management')
+            return redirect('core:products_management')
             
         except Exception as e:
             messages.error(request, f'Erreur lors de la modification: {str(e)}')
     
     context = {
         'produit': produit,
-        'form': {
-            'code': {'value': produit.code},
-            'nom': {'value': produit.nom},
-            'description': {'value': produit.description},
-            'prix_ht': {'value': produit.prix_ht},
-            'tva': {'value': produit.tva},
-            'stock_actuel': {'value': produit.stock_actuel},
-            'unite': {'value': produit.unite},
-        }
+        'categories': Categorie.objects.all().order_by('nom'),
     }
     
     return render(request, 'core/produit_edit.html', context)
 
 @login_required
-@admin_required
-def produit_delete(request, produit_id):
+def produit_delete(request, pk):
     """Supprimer un produit"""
-    produit = get_object_or_404(Produit, pk=produit_id)
+    produit = get_object_or_404(Produit, pk=pk)
     
     if request.method == 'POST':
         nom = produit.nom
         produit.delete()
         messages.success(request, f'Produit "{nom}" supprimé avec succès!')
-        return redirect('core:produits_management')
+        return redirect('core:products_management')
     
     return render(request, 'core/produit_delete.html', {'produit': produit})
 
 @login_required
-@admin_required
-def produit_toggle_status(request, produit_id):
+def produit_toggle_status(request, pk):
     """Activer/Désactiver un produit"""
-    produit = get_object_or_404(Produit, pk=produit_id)
+    produit = get_object_or_404(Produit, pk=pk)
     produit.actif = not produit.actif
     produit.save()
     
     statut = 'activé' if produit.actif else 'désactivé'
     messages.success(request, f'Produit "{produit.nom}" {statut} avec succès!')
     
-    return redirect('core:produits_management')
+    return redirect('core:products_management')
 
 @login_required
 @admin_required
@@ -1937,12 +1997,32 @@ def rapports_ventes(request):
     total_commandes = commandes.count()
     total_ca = commandes.filter(statut='livree').aggregate(Sum('montant_total'))['montant_total__sum'] or 0
     panier_moyen = commandes.filter(statut='livree').aggregate(Avg('montant_total'))['montant_total__avg'] or 0
+    try:
+        ca_par_commande = (total_ca / total_commandes) if total_commandes else 0
+    except Exception:
+        ca_par_commande = 0
     
     # Commandes par statut
-    commandes_par_statut = commandes.values('statut').annotate(
+    commandes_par_statut_qs = commandes.values('statut').annotate(
         count=Count('id'),
         montant=Sum('montant_total')
     ).order_by('statut')
+    # Convertir en liste et calculer un pourcentage pour le template
+    commandes_par_statut = []
+    for row in commandes_par_statut_qs:
+        cnt = int(row['count'] or 0)
+        percent = 0
+        if total_commandes:
+            try:
+                percent = int(round((cnt * 100.0) / float(total_commandes)))
+            except Exception:
+                percent = 0
+        commandes_par_statut.append({
+            'statut': row['statut'],
+            'count': cnt,
+            'montant': row['montant'] or 0,
+            'percent': percent,
+        })
     
     # Top produits vendus
     top_produits = CommandeItem.objects.filter(
@@ -1973,14 +2053,14 @@ def rapports_ventes(request):
         })
         current_date += timedelta(days=1)
     
-    # Clients les plus actifs
-    top_clients = User.objects.filter(
-        commandes_client__date_commande__date__gte=debut,
-        commandes_client__date_commande__date__lte=fin,
-        commandes_client__statut='livree'
+    # Clients les plus actifs (basé sur Commande.client -> Client.related_name='commandes')
+    top_clients = Client.objects.filter(
+        commandes__date_commande__date__gte=debut,
+        commandes__date_commande__date__lte=fin,
+        commandes__statut='livree'
     ).annotate(
-        nb_commandes=Count('commandes_client'),
-        ca_client=Sum('commandes_client__montant_total')
+        nb_commandes=Count('commandes'),
+        ca_client=Sum('commandes__montant_total')
     ).order_by('-ca_client')[:10]
     
     # Conversion JSON pour les graphiques
@@ -2000,6 +2080,7 @@ def rapports_ventes(request):
         'top_clients': top_clients,
         'ventes_quotidiennes': ventes_quotidiennes,
         'ventes_quotidiennes_json': ventes_quotidiennes_json,
+        'ca_par_commande': ca_par_commande,
     }
     return render(request, 'core/rapports_ventes.html', context)
 
@@ -3646,9 +3727,12 @@ def categorie_add(request):
     if request.method == 'POST':
         form = CategorieForm(request.POST, request.FILES)
         if form.is_valid():
-            categorie = form.save()
-            messages.success(request, 'La catégorie a été créée avec succès.')
-            return redirect('core:categories_list')
+            try:
+                categorie = form.save()
+                messages.success(request, 'La catégorie a été créée avec succès.')
+                return redirect('core:categories_list')
+            except IntegrityError:
+                form.add_error(None, "Une catégorie avec le même slug existe déjà. Veuillez changer le nom.")
     else:
         form = CategorieForm()
     
@@ -3656,6 +3740,39 @@ def categorie_add(request):
         'form': form,
         'title': 'Nouvelle catégorie',
         'submit_text': 'Créer la catégorie'
+    })
+
+@login_required
+def categorie_edit(request, pk):
+    categorie = get_object_or_404(Categorie, pk=pk)
+    if request.method == 'POST':
+        form = CategorieForm(request.POST, request.FILES, instance=categorie)
+        if form.is_valid():
+            try:
+                form.save()
+                messages.success(request, 'Catégorie modifiée avec succès.')
+                return redirect('core:categories_list')
+            except IntegrityError:
+                form.add_error(None, "Une catégorie avec le même slug existe déjà. Veuillez changer le nom.")
+    else:
+        form = CategorieForm(instance=categorie)
+    return render(request, 'core/categorie_form.html', {
+        'form': form,
+        'title': 'Modifier la catégorie',
+        'submit_text': 'Enregistrer'
+    })
+
+@login_required
+def categorie_delete(request, pk):
+    categorie = get_object_or_404(Categorie, pk=pk)
+    if request.method == 'POST':
+        nom = categorie.nom
+        categorie.delete()
+        messages.success(request, f'Catégorie "{nom}" supprimée avec succès.')
+        return redirect('core:categories_list')
+    return render(request, 'core/categorie_confirm_delete.html', {
+        'categorie': categorie,
+        'title': 'Supprimer la catégorie'
     })
 
 @login_required
@@ -3668,48 +3785,96 @@ def products_management(request):
         
         if action == 'create':
             # Créer un nouveau produit
-            nom = request.POST.get('nom')
-            description = request.POST.get('description', '')
-            prix = request.POST.get('prix', 0)
+            from decimal import Decimal, InvalidOperation
+            nom = (request.POST.get('nom') or '').strip()
+            code = (request.POST.get('code') or '').strip()
+            description = (request.POST.get('description') or '').strip()
+            prix_ht_raw = request.POST.get('prix_ht', '0')
+            tva_raw = request.POST.get('tva', '20')
             categorie_id = request.POST.get('categorie')
-            stock_initial = request.POST.get('stock_initial', 0)
-            reference = request.POST.get('reference', '')
+            stock_raw = request.POST.get('stock_actuel', '0')
+            image_file = request.FILES.get('image')
             
             try:
+                # Validations de base
+                if not nom:
+                    messages.error(request, 'Le nom du produit est requis.')
+                    raise ValueError('nom manquant')
+                if not code:
+                    messages.error(request, 'Le code produit est requis.')
+                    raise ValueError('code manquant')
+
+                try:
+                    prix_ht = Decimal(str(prix_ht_raw or '0'))
+                    tva = Decimal(str(tva_raw or '20'))
+                except (InvalidOperation, ValueError):
+                    messages.error(request, 'Prix HT ou TVA invalide.')
+                    raise
+                try:
+                    stock_actuel = int(stock_raw or '0')
+                except ValueError:
+                    messages.error(request, 'Stock actuel invalide.')
+                    raise
+
                 categorie = Categorie.objects.get(id=categorie_id) if categorie_id else None
                 produit = Produit.objects.create(
+                    code=code,
                     nom=nom,
                     description=description,
-                    prix=prix,
+                    prix_ht=prix_ht,
+                    tva=tva,
                     categorie=categorie,
-                    stock_actuel=stock_initial,
-                    stock_initial=stock_initial,
-                    reference=reference,
-                    actif=True
+                    stock_actuel=stock_actuel,
+                    actif=True,
+                    image=image_file if image_file else None
                 )
                 messages.success(request, f'Produit "{nom}" créé avec succès !')
                 return redirect('core:products_management')
+            except IntegrityError:
+                messages.error(request, 'Le code ou le slug existe déjà. Veuillez utiliser un autre code/nom.')
             except Exception as e:
                 messages.error(request, f'Erreur lors de la création : {str(e)}')
         
         elif action == 'update':
             # Modifier un produit existant
+            from decimal import Decimal, InvalidOperation
             produit_id = request.POST.get('produit_id')
-            nom = request.POST.get('nom')
-            description = request.POST.get('description', '')
-            prix = request.POST.get('prix', 0)
+            nom = (request.POST.get('nom') or '').strip()
+            code = (request.POST.get('code') or '').strip()
+            description = (request.POST.get('description') or '').strip()
+            prix_ht_raw = request.POST.get('prix_ht', '0')
+            tva_raw = request.POST.get('tva', '20')
             categorie_id = request.POST.get('categorie')
-            stock_actuel = request.POST.get('stock_actuel', 0)
-            reference = request.POST.get('reference', '')
+            stock_raw = request.POST.get('stock_actuel', '0')
             actif = request.POST.get('actif') == 'on'
+            image_file = request.FILES.get('image')
             
             try:
                 produit = Produit.objects.get(id=produit_id)
+                if not nom:
+                    messages.error(request, 'Le nom du produit est requis.')
+                    raise ValueError('nom manquant')
+                if not code:
+                    messages.error(request, 'Le code produit est requis.')
+                    raise ValueError('code manquant')
+                try:
+                    prix_ht = Decimal(str(prix_ht_raw or produit.prix_ht))
+                    tva = Decimal(str(tva_raw or produit.tva))
+                except (InvalidOperation, ValueError):
+                    messages.error(request, 'Prix HT ou TVA invalide.')
+                    raise
+                try:
+                    stock_actuel = int(stock_raw or produit.stock_actuel)
+                except ValueError:
+                    messages.error(request, 'Stock actuel invalide.')
+                    raise
+
+                produit.code = code
                 produit.nom = nom
                 produit.description = description
-                produit.prix = prix
+                produit.prix_ht = prix_ht
+                produit.tva = tva
                 produit.stock_actuel = stock_actuel
-                produit.reference = reference
                 produit.actif = actif
                 
                 if categorie_id:
@@ -3717,7 +3882,15 @@ def products_management(request):
                 else:
                     produit.categorie = None
                 
-                produit.save()
+                try:
+                    produit.save()
+                except IntegrityError:
+                    messages.error(request, 'Le code ou le slug existe déjà. Veuillez utiliser un autre code/nom.')
+                    raise
+                # Mettre à jour l'image si fournie
+                if image_file:
+                    produit.image = image_file
+                    produit.save(update_fields=['image'])
                 messages.success(request, f'Produit "{nom}" modifié avec succès !')
                 return redirect('core:products_management')
             except Produit.DoesNotExist:
@@ -3739,24 +3912,52 @@ def products_management(request):
             except Exception as e:
                 messages.error(request, f'Erreur lors de la suppression : {str(e)}')
     
-    # Récupération des données pour l'affichage
-    produits = Produit.objects.all().order_by('nom')
+    # Récupération des données pour l'affichage avec recherche/tri/pagination
+    produits_qs = Produit.objects.all()
     categories = Categorie.objects.all().order_by('nom')
+
+    # Recherche
+    q = request.GET.get('q', '').strip()
+    if q:
+        produits_qs = produits_qs.filter(nom__icontains=q)
+
+    # Filtre catégorie (optionnel)
+    category = (request.GET.get('category') or '').strip()
+    if category:
+        produits_qs = produits_qs.filter(categorie_id=category)
+
+    # Tri
+    sort = request.GET.get('sort', 'nom')
+    direction = request.GET.get('dir', 'asc')
+    allowed_sorts = {'nom', 'date_creation', 'stock_actuel', 'actif'}
+    if sort not in allowed_sorts:
+        sort = 'nom'
+    order_by = sort if direction == 'asc' else f'-{sort}'
+    produits_qs = produits_qs.order_by(order_by)
+
+    # Pagination
+    page_number = request.GET.get('page', 1)
+    paginator = Paginator(produits_qs, 10)
+    produits = paginator.get_page(page_number)
     
     # Calculer les statistiques
-    produits_actifs = produits.filter(actif=True).count()
-    produits_inactifs = produits.filter(actif=False).count()
-    produits_rupture = produits.filter(stock_actuel=0).count()
-    total_produits = produits.count()
+    produits_actifs = produits_qs.filter(actif=True).count()
+    produits_inactifs = produits_qs.filter(actif=False).count()
+    produits_rupture = produits_qs.filter(stock_actuel=0).count()
+    total_produits = produits_qs.count()
     
     context = {
         'title': 'Gestion des Produits | iRetailPro',
         'produits': produits,
         'categories': categories,
+        'category': category,
         'produits_actifs': produits_actifs,
         'produits_inactifs': produits_inactifs,
         'produits_rupture': produits_rupture,
         'total_produits': total_produits,
+        'q': q,
+        'sort': sort,
+        'dir': direction,
     }
     return render(request, 'core/products_management.html', context)
 

@@ -45,6 +45,8 @@ urlpatterns = [
     path('produit/<slug:slug>/', views.detail_produit, name='detail_produit'),
     path('categories/', views.categories_list, name='categories_list'),
     path('categories/ajouter/', views.categorie_add, name='categorie_add'),
+    path('categories/<int:pk>/modifier/', views.categorie_edit, name='categorie_edit'),
+    path('categories/<int:pk>/supprimer/', views.categorie_delete, name='categorie_delete'),
     
     # Reste des URLs... (désactivation des anciennes routes panier pour éviter les conflits)
     # Anciennes routes remplacées par karl_cart
